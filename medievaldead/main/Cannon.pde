@@ -14,7 +14,6 @@ class Cannon {
     fill(col);
     ellipse(position.x, position.y, size.x, size.y);
   }
-  
 }
     
     
