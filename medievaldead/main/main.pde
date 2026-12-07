@@ -21,7 +21,7 @@ Cannon[][] cannons; // all cannons
 Select_Box[] unitSelect; // bottom row that allows you to select units
 
 String currentSelectedUnit; // string that shows current selected unit
-String[] statusGrid = new String[rows]; // casts each column as being active (therefore allowing towers to activate)
+String[] statusGrid = new String[cols]; // casts each row as being active (therefore allowing towers to activate)
 
 boolean placeUnit = false; // checks if a unit is currently selected
 
@@ -54,8 +54,8 @@ void setup() {
   for (int x = 0; x < units.length; x++) {
     unitSelect[x] = new Select_Box(50 + (x * selectBoxSize), 350, selectBoxSize, units[x]);
   }
-  
-  // ZOMBIES
+
+  // ZOMBIES ===================================
   waveStart();
 }
 
@@ -85,7 +85,6 @@ void waveStart() {
   for (int x = 0; x < cols; x++) {
     lanePosX[x] = width + random(20, 80); // random x start position
   }
-  
   
   // picks random row based
   for (int i = 0; i < waveAmount; i++) {
@@ -124,6 +123,17 @@ void draw() {
     Zombie z = zombieLanes.get(j);
     z.display();
     z.move();
+    
+    if (z.position.x <= width && z.position.x >= 0) {
+     // find the lane that corresponds to the zombies position
+     // have to change the zombies set written array position to what that would translate to as the grid
+     int lane = round((z.position.y - 100) / float(tileSize)); // rounds position back to grid index
+     if (statusGrid[lane] != null) {
+       statusGrid[lane] = "active"; // now units only fire if an enemy is on the screen
+       // still has the staggering/anti-clump
+     }
+    }
+      
    }
 
   // menu
@@ -137,10 +147,6 @@ void mousePressed() {
   for(int y = 0; y < cols; y++) {
    for(int x = 0; x < rows; x++) {
       if (grid[y][x].isMouseOnTile()) { // mouse position auto rounds to tile position
-        println(mouseX, ",", mouseY, "at", x, ",", y); 
-        println(grid[y][x].position.x, grid[y][x].position.y);
-        
-
         if (currentSelectedUnit == "Cannon") {
           cannons[y][x] = new Cannon(grid[y][x].position.x, grid[y][x].position.y);
           currentSelectedUnit = " ";
@@ -154,7 +160,6 @@ void mousePressed() {
       }
     }
   }
-  
   for (int x = 0; x < units.length; x++) {
    unitSelect[x].isSelected = false;
    if (unitSelect[x].isMouseOnBox()) {
@@ -180,21 +185,17 @@ void checkCollisions() {
        for (int j = zombieLanes.size() - 1; j >= 0; j--) {
          Zombie z = zombieLanes.get(j); 
          // check if each cannon ball has hit something
-         
-        rectMode(CENTER);
-        noFill();
-        stroke(255, 0, 0);
-        rect(z.position.x, z.position.y, z.size.x, z.size.y); // test hitbox
      
         if (circleRectHit(cb.position.x, cb.position.y, cb.size.x / 2.0, z.position.x, z.position.y, z.size.x, z.size.y)) {
           println("Hit zombie in lane " + y);
           
           // Remove zombie from array and remove cannonball 
+          c.cannonBalls.remove(i);
           z.HP -= c.DMG;
-          if (z.HP >= 0) {
+          println(z.HP);
+          if (z.HP <= 0) {
             zombieLanes.remove(j);
           }
-          c.cannonBalls.remove(i);
           break; // Stop checking other zombies for this cannonball
         }
        }
@@ -203,8 +204,7 @@ void checkCollisions() {
    }
   }
 }
-     
-     
+   
 
 // COLLISIONS =================================
 boolean circleRectHit(float cx, float cy, float r, float rx, float ry, float rw, float rh) { // circle hitting square (cannon balls)
