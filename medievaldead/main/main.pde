@@ -16,6 +16,7 @@ int selectBoxSize = 50;
 String[] units = {"Cannon", "Rusher"};
 
 Cannon[][] cannons; // all cannons
+Rusher[][] rushers;
 
 // Selection boxes
 Select_Box[] unitSelect; // bottom row that allows you to select units
@@ -41,6 +42,8 @@ void setup() {
   // GRID ======================================
   grid = new Tile[cols][rows];
   cannons = new Cannon[cols][rows];
+  rushers = new Rusher[cols][rows];
+  
   for(int y = 0; y < cols; y++) {
     for(int x = 0; x < rows; x++) {
       grid[y][x] = new Tile(50 + (x * tileSize), 100 + (y * tileSize), tileSize); // makes tile at grid x and y position and sets offset
@@ -116,6 +119,14 @@ void draw() {
            cannons[y][x].shoot();
          }
        }
+       
+       if (rushers[y][x] != null) { // checking if theres a cannon
+         rushers[y][x].display();
+         
+         if (statusGrid[y] != null && statusGrid[y] == "active") { // checks if zombies are in lane, makes it shoot
+           rushers[y][x].move();
+         }
+       }
      }
    }
    
@@ -152,6 +163,14 @@ void mousePressed() {
           currentSelectedUnit = " ";
           placeUnit = true;
         }
+        
+        if (currentSelectedUnit == "Rusher") {
+          rushers[y][x] = new Rusher(grid[y][x].position.x, grid[y][x].position.y);
+          currentSelectedUnit = " ";
+          placeUnit = true;
+        }
+        
+        
        if (placeUnit) {
          for (int z = 0; z < units.length; z++) {
           unitSelect[z].isSelected = false;
@@ -175,8 +194,57 @@ void mousePressed() {
 void checkCollisions() {
   for(int y = 0; y < cols; y++) {
    for(int x = 0; x < rows; x++) {
+     // ZOMBIES ==========================================================
+      
+    for (int j = zombieLanes.size() - 1; j >= 0; j--) {
+     Zombie z = zombieLanes.get(j); 
+     Hurt_Box hb = z.hurtBox;
      
-    if (cannons[y][x] != null) { // cannons 
+     if (cannons[y][x] != null) { 
+       Cannon c = cannons[y][x];
+     
+       if (circleRectHit(c.position.x, c.position.y, c.size.x / 2.0, hb.position.x, hb.position.y, hb.size.x, hb.size.y)) {
+          z.deployHurtBox();
+          z.canMove = false;
+          
+          if (hb.canHurt && !z.hasAttacked) {
+            c.HP -= z.DMG;
+            z.hasAttacked = true;
+            println(c.HP);
+          }
+  
+          if (c.HP <= 0) {
+            cannons[y][x] = null;
+          }
+          break; // Stop checking other zombies 
+       }
+     }
+     
+     if (rushers[y][x] != null) { 
+       Rusher r = rushers[y][x];
+     
+       if (rectRectHit(hb.position.x, hb.position.y, hb.size.x, hb.size.y, r.position.x, r.position.y, r.size.x, r.size.y)) {
+          z.deployHurtBox();
+          z.canMove = false;
+          
+          if (hb.canHurt && !z.hasAttacked) {
+            r.HP -= z.DMG;
+            z.hasAttacked = true;
+            println(r.HP, "rusher");
+          }
+  
+          if (r.HP <= 0) {
+            rushers[y][x] = null;
+          }
+          break; // Stop checking other zombies 
+       }
+     }
+    }
+     
+     
+     
+    //CANNONS ==================================================
+    if (cannons[y][x] != null) { 
      Cannon c = cannons[y][x];
      
      for (int i = c.cannonBalls.size() - 1; i >= 0; i--) {
@@ -187,7 +255,6 @@ void checkCollisions() {
          // check if each cannon ball has hit something
      
         if (circleRectHit(cb.position.x, cb.position.y, cb.size.x / 2.0, z.position.x, z.position.y, z.size.x, z.size.y)) {
-          println("Hit zombie in lane " + y);
           
           // Remove zombie from array and remove cannonball 
           c.cannonBalls.remove(i);
@@ -201,6 +268,30 @@ void checkCollisions() {
        }
      }
     }
+    //RUSHERS =================================================
+    if (rushers[y][x] != null) {
+      Rusher r = rushers[y][x];
+      Hurt_Box hb = r.hurtBox;
+      
+      for (int j = zombieLanes.size() - 1; j >= 0; j--) {
+       Zombie z = zombieLanes.get(j); 
+       if (rectRectHit(hb.position.x, hb.position.y, hb.size.x, hb.size.y, z.position.x, z.position.y, z.size.x, z.size.y)) {
+          r.deployHurtBox();
+          
+          r.canMove = false;
+          if (hb.canHurt && !r.hasAttacked) {
+            z.HP -= r.DMG;
+            r.hasAttacked = true;
+            println(z.HP);
+          }
+
+          if (z.HP <= 0) {
+            zombieLanes.remove(j);
+          }
+          break; // Stop checking other zombies 
+       }
+      }
+    }
    }
   }
 }
@@ -211,4 +302,11 @@ boolean circleRectHit(float cx, float cy, float r, float rx, float ry, float rw,
   float closestX = constrain(cx, rx - rw / 2.0, rx + rw / 2.0);
   float closestY = constrain(cy, ry - rh / 2.0, ry + rh / 2.0);
   return dist(cx, cy, closestX, closestY) <= r;
+}
+
+
+boolean rectRectHit(float r1x, float r1y, float r1w, float r1h, float r2x, float r2y, float r2w, float r2h) { // rectangles
+  boolean overlapX = abs(r1x - r2x) <= (r1w / 2.0 + r2w / 2.0);
+  boolean overlapY = abs(r1y - r2y) <= (r1h / 2.0 + r2h / 2.0);
+  return overlapX && overlapY;
 }

@@ -1,4 +1,5 @@
 class Cannon {
+  // Stationary. Shoots zombies in a lane.
   PVector position;
   PVector size;
   color col;
@@ -7,6 +8,7 @@ class Cannon {
   int fireRate; // fire rate based off of milliseconds
   int lastShotTimer; // shows when the last shot was sent
   
+  float HP;
   float DMG;
   
   Cannon (float x, float y) {
@@ -19,7 +21,8 @@ class Cannon {
     fireRate = 5000; // milliseconds / 5 seconds
     lastShotTimer = 0; // set as 0 initally
     
-    DMG = 3;
+    HP = 10;
+    DMG = 0;
   }
   
   void display() {
