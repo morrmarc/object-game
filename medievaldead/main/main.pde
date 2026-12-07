@@ -21,17 +21,17 @@ Cannon[][] cannons; // all cannons
 Select_Box[] unitSelect; // bottom row that allows you to select units
 
 String currentSelectedUnit; // string that shows current selected unit
+String[] statusGrid = new String[rows]; // casts each column as being active (therefore allowing towers to activate)
 
+boolean placeUnit = false; // checks if a unit is currently selected
 
 // Zombies
-// Zombies will be added to a 2d array and then spawned
-Zombie[][] zombieTable; 
-
+// Zombies will be added to a arraylist and then spawned
+ArrayList<Zombie> zombieLanes; // has to be this so they can overwrite/spawn on the same lane
 
 // Waves
 // wave amount of zombies
 int waveAmount = 0;
-
 int currentWave = 0;
 
 void setup() {
@@ -49,13 +49,11 @@ void setup() {
   
   // MENU ======================================
   // SELECT BOXES  
-  
   unitSelect = new Select_Box[units.length]; // row of currently selectable units
   
   for (int x = 0; x < units.length; x++) {
     unitSelect[x] = new Select_Box(50 + (x * selectBoxSize), 350, selectBoxSize, units[x]);
   }
-  
   
   // ZOMBIES
   waveStart();
@@ -74,47 +72,65 @@ void waveStart() {
   // each lane will have a zombie cap corresponding to the overall amount of zombies that have to be killed.
   if (isOnFirstWave) {
     waveAmount += random(3, 6);
+    isOnFirstWave = false;
   } else {
     waveAmount += random(5, 8) * currentWave;
   }
   
-  zombieTable = new Zombie[cols][rows];
+  zombieLanes = new ArrayList<Zombie>();
+  println("summoning", waveAmount, "zombies");
   
-  if (isOnFirstWave) {  
-    // picking 3 random rows at the start
-    for (int i = waveAmount; i >= 0; i--) {
-      randomRow = int(random(grid.length));
-      float randomXStart = random(410, 500);
-      print(randomXStart);
-      zombieTable[randomRow][5] = new Zombie(randomXStart, 100 + (randomRow * tileSize)); // spawn them further back so they dont all clump
-      println("made", waveAmount, i);
-    }
-    isOnFirstWave = false;
+  // set each zombie x position in a table, then differentiate from those positions to prevent clumps
+  float[] lanePosX = new float[cols];
+  for (int x = 0; x < cols; x++) {
+    lanePosX[x] = width + random(20, 80); // random x start position
+  }
+  
+  
+  // picks random row based
+  for (int i = 0; i < waveAmount; i++) {
+    randomRow = int(random(grid.length));
+    zombieLanes.add(new Zombie(lanePosX[randomRow], grid[randomRow][0].position.y)); // spawn them further back so they dont all clump
+    
+    statusGrid[randomRow] = "active";
+    println("at lane", randomRow);
+    lanePosX[randomRow] += random(40, 20);
   }
 }
 
 void draw() {
  background(255);
  // grid
- for(int y = 0; y < cols; y++) {
-   for(int x = 0; x < rows; x++) { 
-     grid[y][x].display();  // loops through the array and displays each object
-     
-     if (cannons[y][x] != null) { // checking if theres a cannon
-       cannons[y][x].display();
-     }
-     
-     if (zombieTable[y][x] != null) {
-       zombieTable[y][x].display();
-       zombieTable[y][x].move();
+   for(int y = 0; y < cols; y++) {
+     for(int x = 0; x < rows; x++) { 
+       grid[y][x].display();  // loops through the array and displays each object
      }
    }
- }
- 
- // menu
+   
+   for(int y = 0; y < cols; y++) {
+     for(int x = 0; x < rows; x++) {  
+       // made 2 loops because of layering
+       if (cannons[y][x] != null) { // checking if theres a cannon
+         cannons[y][x].display();
+         
+         if (statusGrid[y] != null && statusGrid[y] == "active") { // checks if zombies are in lane, makes it shoot
+           cannons[y][x].shoot();
+         }
+       }
+     }
+   }
+   
+   for (int j = zombieLanes.size() - 1; j >= 0; j--) { // checking zombie array list
+    Zombie z = zombieLanes.get(j);
+    z.display();
+    z.move();
+   }
+
+  // menu
   for (int x = 0; x < units.length; x++) {
     unitSelect[x].display();
   }
+  checkCollisions();
 }
 
 void mousePressed() {
@@ -124,18 +140,75 @@ void mousePressed() {
         println(mouseX, ",", mouseY, "at", x, ",", y); 
         println(grid[y][x].position.x, grid[y][x].position.y);
         
+
         if (currentSelectedUnit == "Cannon") {
           cannons[y][x] = new Cannon(grid[y][x].position.x, grid[y][x].position.y);
           currentSelectedUnit = " ";
+          placeUnit = true;
         }
+       if (placeUnit) {
+         for (int z = 0; z < units.length; z++) {
+          unitSelect[z].isSelected = false;
+         }
+       }
       }
     }
   }
   
   for (int x = 0; x < units.length; x++) {
+   unitSelect[x].isSelected = false;
    if (unitSelect[x].isMouseOnBox()) {
+    unitSelect[x].isSelected = true;
     currentSelectedUnit = unitSelect[x].content; 
-    println(unitSelect[x].content);
    }
   }
+
+}
+
+
+// check collisions
+void checkCollisions() {
+  for(int y = 0; y < cols; y++) {
+   for(int x = 0; x < rows; x++) {
+     
+    if (cannons[y][x] != null) { // cannons 
+     Cannon c = cannons[y][x];
+     
+     for (int i = c.cannonBalls.size() - 1; i >= 0; i--) {
+       Cannon_Ball cb = c.cannonBalls.get(i); // getting cannon balls from cannon
+       
+       for (int j = zombieLanes.size() - 1; j >= 0; j--) {
+         Zombie z = zombieLanes.get(j); 
+         // check if each cannon ball has hit something
+         
+        rectMode(CENTER);
+        noFill();
+        stroke(255, 0, 0);
+        rect(z.position.x, z.position.y, z.size.x, z.size.y); // test hitbox
+     
+        if (circleRectHit(cb.position.x, cb.position.y, cb.size.x / 2.0, z.position.x, z.position.y, z.size.x, z.size.y)) {
+          println("Hit zombie in lane " + y);
+          
+          // Remove zombie from array and remove cannonball 
+          z.HP -= c.DMG;
+          if (z.HP >= 0) {
+            zombieLanes.remove(j);
+          }
+          c.cannonBalls.remove(i);
+          break; // Stop checking other zombies for this cannonball
+        }
+       }
+     }
+    }
+   }
+  }
+}
+     
+     
+
+// COLLISIONS =================================
+boolean circleRectHit(float cx, float cy, float r, float rx, float ry, float rw, float rh) { // circle hitting square (cannon balls)
+  float closestX = constrain(cx, rx - rw / 2.0, rx + rw / 2.0);
+  float closestY = constrain(cy, ry - rh / 2.0, ry + rh / 2.0);
+  return dist(cx, cy, closestX, closestY) <= r;
 }

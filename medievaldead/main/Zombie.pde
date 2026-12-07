@@ -4,13 +4,15 @@ class Zombie {
   PVector size;
   PVector walkSpeed;
   color col;
+  float HP;
   
   Zombie (float tempX, float tempY) {
    // normal zombies will slightly differ in speed
    position = new PVector(tempX, tempY);
    size = new PVector(30, 30);
-   walkSpeed = new PVector(random(-0.15, -0.5), 0);
+   walkSpeed = new PVector(random(-0.15, -0.3), 0);
    col = color(68, 165, 62);
+   HP = 15;
   }
   
   void move() {
@@ -22,7 +24,7 @@ class Zombie {
     rectMode(CENTER);
     noStroke();
     fill(col);
-    rect(position.x, position.y, size.x, size.x);
+    rect(position.x, position.y, size.x, size.y);
   }  
 }
     
