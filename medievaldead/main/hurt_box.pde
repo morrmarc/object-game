@@ -8,7 +8,7 @@ class Hurt_Box {
   Hurt_Box (float posX, float posY, float sizeX, float sizeY) {
     position = new PVector(posX, posY);
     size = new PVector(sizeX, sizeY);
-    col = color(255, 0, 0, 100);
+    col = color(255, 0, 0, 50);
   }
   
   void display() {

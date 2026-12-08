@@ -21,15 +21,60 @@ class Zombie {
    // normal zombies will slightly differ in speed
    position = new PVector(tempX, tempY);
    size = new PVector(30, 30);
-   walkSpeed = new PVector(random(-0.15, -0.24), 0);
+   walkSpeed = new PVector(random(-0.24, -0.15), 0);
    col = color(68, 165, 62);
    
    HP = 15;
    DMG = 3;
    
-   hurtBox = new Hurt_Box(position.x - 35, position.y, size.x + 10, size.y);
+   fireRate = 3500; // 3.5 seconds
+   atkDuration = 150;
+   lastAttackTimer = millis();
+   
+   hurtBox = new Hurt_Box(position.x - 23, position.y, size.x / 2, size.y);
    canMove = true;
    hasAttacked = false;
+  }
+  
+  void checkCollisions() { // sets if the zombie has a target or not, changed this function to object so that it is individual
+   canMove = true;
+   for (int j = cannons.size() - 1; j >= 0; j--) {
+     Cannon c = cannons.get(j);
+   
+     if (circleRectHit(c.position.x, c.position.y, c.size.x / 2.0, hurtBox.position.x, hurtBox.position.y, hurtBox.size.x, hurtBox.size.y)) {
+        deployHurtBox();
+        canMove = false;
+
+        if (hurtBox.canHurt && !hasAttacked) {
+          c.HP -= DMG;
+          hasAttacked = true;
+        }
+
+        if (c.HP <= 0) {
+          cannons.remove(j);
+        }
+        break; // Stop checking other zombies 
+     } 
+   }
+   
+  for (int j = rushers.size() - 1; j >= 0; j--) {
+     Rusher r = rushers.get(j);
+
+     if (rectRectHit(hurtBox.position.x, hurtBox.position.y, hurtBox.size.x, hurtBox.size.y, r.position.x, r.position.y, r.size.x, r.size.y)) {
+        deployHurtBox();
+        canMove = false;
+        
+        if (hurtBox.canHurt && !hasAttacked) {
+          r.HP -= DMG;
+          hasAttacked = true;
+        }
+
+        if (r.HP <= 0) {
+          rushers.remove(j);
+        }
+        break;
+     }
+   }
   }
   
   void move() {
@@ -51,7 +96,7 @@ class Zombie {
   void deployHurtBox() {
     // hurt box appears that damages any zombies in its path.
     // triggers every 3 seconds
-    if (millis() - lastAttackTimer >= fireRate) {
+    if (!hurtBox.canHurt && millis() - lastAttackTimer >= fireRate) {
       lastAttackTimer = millis(); // Reset the timer!
       hurtBox.canHurt = true;
       hasAttacked = false;
@@ -62,6 +107,19 @@ class Zombie {
       hurtBox.canHurt = false;
     }
     // switch on and off, does damage if in window.
+  }
+  
+  boolean circleRectHit(float cx, float cy, float r, float rx, float ry, float rw, float rh) { // circle hitting square (cannon balls)
+    float closestX = constrain(cx, rx - rw / 2.0, rx + rw / 2.0);
+    float closestY = constrain(cy, ry - rh / 2.0, ry + rh / 2.0);
+    return dist(cx, cy, closestX, closestY) <= r;
+  }
+  
+  
+  boolean rectRectHit(float r1x, float r1y, float r1w, float r1h, float r2x, float r2y, float r2w, float r2h) { // rectangles
+    boolean overlapX = abs(r1x - r2x) <= (r1w / 2.0 + r2w / 2.0);
+    boolean overlapY = abs(r1y - r2y) <= (r1h / 2.0 + r2h / 2.0);
+    return overlapX && overlapY;
   }
 }
     

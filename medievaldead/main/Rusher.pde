@@ -24,16 +24,38 @@ class Rusher {
     col = color(250, 155, 38);
     
     HP = 10;
-    DMG = 0;
+    DMG = 4;
     
     fireRate = 2000;
     atkDuration = 150;
     lastAttackTimer = millis();
     
-    hurtBox = new Hurt_Box(position.x + 35, position.y, size.x + 10, size.y);
+    hurtBox = new Hurt_Box(position.x + 25, position.y, size.x / 1.5, size.y);
     canMove = true;
     hasAttacked = false;
   }
+  
+  void checkCollisions() {
+    canMove = true;
+    for (int j = zombieLanes.size() - 1; j >= 0; j--) {
+     Zombie z = zombieLanes.get(j);
+     if (rectRectHit(hurtBox.position.x, hurtBox.position.y, hurtBox.size.x, hurtBox.size.y, z.position.x, z.position.y, z.size.x, z.size.y)) {
+       deployHurtBox();
+        
+        canMove = false;
+        if (hurtBox.canHurt && !hasAttacked) {
+          z.HP -= DMG;
+          hasAttacked = true;
+        }
+
+        if (z.HP <= 0) {
+          zombieLanes.remove(j);
+        }
+        break; // Stop checking other zombies 
+     }
+    }
+  } 
+  
   
   void display() {
     rectMode(CENTER);
@@ -66,5 +88,11 @@ class Rusher {
       hurtBox.canHurt = false;
     }
     // switch on and off, does damage if in window.
+  }
+  
+  boolean rectRectHit(float r1x, float r1y, float r1w, float r1h, float r2x, float r2y, float r2w, float r2h) { // rectangles
+    boolean overlapX = abs(r1x - r2x) <= (r1w / 2.0 + r2w / 2.0);
+    boolean overlapY = abs(r1y - r2y) <= (r1h / 2.0 + r2h / 2.0);
+    return overlapX && overlapY;
   }
 }

@@ -22,7 +22,29 @@ class Cannon {
     lastShotTimer = 0; // set as 0 initally
     
     HP = 10;
-    DMG = 0;
+    DMG = 3;
+  }
+  
+  void checkCollisions() {
+   for (int i = cannonBalls.size() - 1; i >= 0; i--) {
+     Cannon_Ball cb = cannonBalls.get(i); // getting cannon balls from cannon
+     
+     for (int j = zombieLanes.size() - 1; j >= 0; j--) {
+       Zombie z = zombieLanes.get(j); 
+       // check if each cannon ball has hit something
+   
+      if (circleRectHit(cb.position.x, cb.position.y, cb.size.x / 2.0, z.position.x, z.position.y, z.size.x, z.size.y)) {
+        
+        // Remove zombie from array and remove cannonball 
+        cannonBalls.remove(i);
+        z.HP -= DMG;
+        if (z.HP <= 0) {
+          zombieLanes.remove(j);
+        }
+        break; // Stop checking other zombies for this cannonball
+      }
+     }
+   }
   }
   
   void display() {
@@ -47,6 +69,12 @@ class Cannon {
       cannonBalls.add(new Cannon_Ball(position));
       lastShotTimer = millis(); // sets last shot as time since current shot
     }
+  }
+
+  boolean circleRectHit(float cx, float cy, float r, float rx, float ry, float rw, float rh) { // circle hitting square (cannon balls)
+    float closestX = constrain(cx, rx - rw / 2.0, rx + rw / 2.0);
+    float closestY = constrain(cy, ry - rh / 2.0, ry + rh / 2.0);
+    return dist(cx, cy, closestX, closestY) <= r;
   }
 }
 
