@@ -1,3 +1,5 @@
+import processing.sound.*;
+
 int gameState = 0;
 
 Tile[][] grid; // array of tiles
@@ -12,6 +14,8 @@ int selectBoxSize = 55;
 
 boolean[][] towerGrid = new boolean[cols][rows];  // checks for an availiable space
 // planning on having units correspond to a number/tile on the array
+
+int castleHP = 20;
 
 // all units will have a table, with a corresponding position relating to the grid
 
@@ -42,7 +46,7 @@ ArrayList<Zombie> zombieLanes; // has to be this so they can overwrite/spawn on 
 
 // Waves
 boolean startWaves = true;
-boolean canStartWaves = true;
+boolean haveStartedWaves = false;;
 // wave amount of zombies
 int waveAmount = 0;
 int currentWave = 0;
@@ -64,6 +68,17 @@ PImage moneySymbol;
 PImage minerSymbol;
 
 
+// MUSIC
+SoundFile track01;
+SoundFile track02;
+SoundFile endTrack;
+
+SoundFile[] playlist = new SoundFile[2];
+int currentSong = 0;
+float musicTimer = 0; // song transitions
+
+
+
 void setup() {
   size(400, 400); 
   rectMode(CENTER);
@@ -80,7 +95,7 @@ void setup() {
     for(int x = 0; x < rows; x++) {
       boolean colorOdds; // making the grid colors alternate
       colorOdds = (x + y) % 2 != 0; // checks if both of the grid indexes are divisible by zero
-      grid[y][x] = new Tile(50 + (x * tileSize), 125 + (y * tileSize), tileSize, colorOdds); // makes tile at grid x and y position and sets offset
+      grid[y][x] = new Tile(40 + (x * tileSize), 125 + (y * tileSize), tileSize, colorOdds); // makes tile at grid x and y position and sets offset
     }
   }
   
@@ -95,10 +110,6 @@ void setup() {
   for (int x = 0; x < units.length; x++) {
     unitSelect[x] = new Select_Box(50 + (x * selectBoxSize), 350, selectBoxSize, units[x]);
   }
-
-  // ZOMBIES ===================================
-  waveStart();
-
   
   // ART ========================================
   BG = loadImage("enviornment/field.png");
@@ -112,8 +123,31 @@ void setup() {
   moneySymbol.resize(40, 40);
   minerSymbol = loadImage("animation/towers/miners/miner.png");
   minerSymbol.resize(40, 40);
+  
+  // MUSIC I made it myself
+  track01 = new SoundFile(this, "music/purpose.wav");
+  track02 = new SoundFile(this, "music/ambiencenight.wav");
+  endTrack = new SoundFile(this, "music/finalwave.wav");
+  
+  track01.amp(0.4);
+  track02.amp(0.4);
+  endTrack.amp(0.4);
+  
+  playlist[0] = track01;
+  playlist[1] = track02;
+  
+  startMusic();
 }
 
+
+void startMusic() {
+  if (playlist[currentSong].isPlaying()) {
+   playlist[currentSong].stop(); // stops a song if its already playing
+  }
+ currentSong = int(random(playlist.length));
+ playlist[currentSong].play();
+ musicTimer = millis();
+}
 
 // checks if game is in first wave, wont spawn as much.
 boolean isOnFirstWave = true;
@@ -141,7 +175,9 @@ void resetForLevel() {
 }
 
 void waveStart() {
+  println(startWaves);
   if (startWaves) {
+    haveStartedWaves = true;
     currentWave ++;
     
     for (int i = 0; i < currentWave; i++) {
@@ -176,7 +212,6 @@ void waveStart() {
       zombieLanes.add(new Zombie(lanePosX[randomRow], grid[randomRow][0].position.y)); // spawn them further back so they dont all clump
       lanePosX[randomRow] += random(40, 20);
     }
-    canStartWaves = true;
   }
 }
 
@@ -184,7 +219,7 @@ void moneyCycle() {
   if (minerAmount > 0) {
     if (millis() - lastMinedTimer >= mineRate) { // waiting to aquire money
       lastMinedTimer = millis();
-      println(random(16, 24) * (minerAmount / 3.6));
+
       money += (random(16, 24) * (minerAmount / 3.6));
     }
   }
@@ -266,14 +301,20 @@ void draw() {
          statusGrid[lane] = 1; // now units only fire if an enemy is on the screen
          // still has the staggering/anti-clump
        }
+       
+       if (z.position.x > 395) {
+        castleHP -= z.DMG;
+        zombieLanes.remove(j);
+        statusGrid[lane] --;
+        println(castleHP);
+       }
       } 
      }
      
      // starting waves
-     if (zombieLanes.size() <= 0 && canStartWaves) {
+     if (zombieLanes.size() <= 0 && !haveStartedWaves) {
       println("last zombie died.");
       waveStart(); 
-      canStartWaves = false;
      }
      
     // menu
@@ -287,10 +328,14 @@ void draw() {
     }
     moneyCycle();
  }
+ 
+ // constant music
+ if (millis() - musicTimer > 1000 && !playlist[currentSong].isPlaying()) {  // songs were playing at the same time so i had them delay by a second
+   startMusic();
+ }
 }
 
 void placeUnitFunc(float x, float y) {
-  print("hello", currentSelectedUnit);
   if (currentSelectedUnit == "Cannon" && money >= 25) { // hardcoded prices !!
     cannons.add(new Cannon(x, y));
     currentSelectedUnit = " ";
@@ -330,14 +375,17 @@ void mousePressed() {
       unitSelect[x].isSelected = true;
       currentSelectedUnit = unitSelect[x].content; 
       
-      if (currentSelectedUnit == "Miner" && money > 15) {
+      if (currentSelectedUnit == "Miner" && money >= 15) {
         currentSelectedUnit = " ";
         placeUnit = true;
-        unitSelect[x].isSelected = false;
         minerAmount += 1;
         money -= 15;
       }
      }
     }
+  }
+  if (playButton.isMouseOnBox()) {
+    gameState = 1;
+    waveStart();
   }
 }
