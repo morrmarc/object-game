@@ -7,6 +7,7 @@ class Rusher {
   
   float HP; // tower hp. will die if hit enough.
   float DMG;
+  int cost;
   
   float fireRate; // 3 seconds
   float atkDuration; // duration of hurtbox attack
@@ -31,6 +32,7 @@ class Rusher {
     
     HP = 10;
     DMG = 4;
+    cost = 15;
     
     fireRate = 2000;
     atkDuration = 150;
@@ -64,7 +66,9 @@ class Rusher {
         }
 
         if (z.HP <= 0) {
+          int lane = round((z.position.y - 125) / float(tileSize));
           zombieLanes.remove(j);
+          statusGrid[lane] --;
         }
         break; // Stop checking other zombies 
      }

@@ -7,6 +7,7 @@ class Cannon {
   
   int fireRate; // fire rate based off of milliseconds
   int lastShotTimer; // shows when the last shot was sent
+  int cost;
   
   float HP;
   float DMG;
@@ -32,6 +33,8 @@ class Cannon {
     
     HP = 10;
     DMG = 3;
+    cost = 25;
+    
     cannonImg = loadImage("animation/towers/cannon/cannon.png");
     cannonImg.resize(int(size.x), int(size.y));
     cannonLoadImg = loadImage("animation/towers/cannon/cannon1.png");
@@ -55,7 +58,10 @@ class Cannon {
         cannonBalls.remove(i);
         z.HP -= DMG;
         if (z.HP <= 0) {
+          int lane = round((z.position.y - 125) / float(tileSize)); // finds the lane of dead zombie
           zombieLanes.remove(j);
+          statusGrid[lane] --;
+          println(zombieLanes.size());
         }
         break; // Stop checking other zombies for this cannonball
       }

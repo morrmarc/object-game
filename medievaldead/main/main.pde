@@ -13,7 +13,7 @@ int selectBoxSize = 55;
 // all units will have a table, with a corresponding position relating to the grid
 
 // units in the game
-String[] units = {"Cannon", "Rusher"};
+String[] units = {"Cannon", "Rusher", "Miner"};
 
 ArrayList<Cannon> cannons; // all cannons
 ArrayList<Rusher> rushers;
@@ -22,9 +22,16 @@ ArrayList<Rusher> rushers;
 Select_Box[] unitSelect; // bottom row that allows you to select units
 
 String currentSelectedUnit; // string that shows current selected unit
-String[] statusGrid = new String[cols]; // casts each row as being active (therefore allowing towers to activate)
+int[] statusGrid = new int[cols]; // casts each row as being active (therefore allowing towers to activate)
 
 boolean placeUnit = false; // checks if a unit is currently selected
+
+// Money
+int money = 25; // starts out with 25
+int minerAmount = 1;
+float mineRate = 10000; // 10 seconds to start
+int lastMinedTimer; // cooldown
+
 
 // Zombies
 // Zombies will be added to a arraylist and then spawned
@@ -45,12 +52,14 @@ int currentLevel = 1;
 
 // ART AND ASSETS
 PImage BG;
+PImage moneySymbol;
 
 
 void setup() {
   size(400, 400); 
   rectMode(CENTER);
   imageMode(CENTER);
+  textAlign(CENTER);
   
   // GRID ======================================
   grid = new Tile[cols][rows];
@@ -68,6 +77,9 @@ void setup() {
   
   // MENU ======================================
   waveFlags = new ArrayList<Wave_Flag>();
+  
+  lastMinedTimer = millis();
+  
   // SELECT BOXES  
   unitSelect = new Select_Box[units.length]; // row of currently selectable units
   
@@ -82,6 +94,8 @@ void setup() {
   // ART ========================================
   BG = loadImage("enviornment/field.png");
   BG.resize(400, 400);
+  moneySymbol = loadImage("animation/moneySymbol.png");
+  moneySymbol.resize(40, 40);
 }
 
 
@@ -94,6 +108,8 @@ void resetForLevel() {
   currentLevel ++;
   currentWave = 0;
   waveAmount = 0;
+  money = 25;
+  minerAmount = 0;
   //removing all towers
   for (int j = zombieLanes.size() - 1; j >= 0; j--) {   
     zombieLanes.remove(j);
@@ -149,9 +165,28 @@ void waveStart() {
   }
 }
 
+void moneyCycle() {
+  if (minerAmount > 0) {
+    if (millis() - lastMinedTimer >= mineRate) { // waiting to aquire money
+      lastMinedTimer = millis();
+      println(random(16, 24) * (minerAmount / 3.6));
+      money += (random(16, 24) * (minerAmount / 3.6));
+    }
+  }
+}
+
+
 void draw() {
  background(255);
  image(BG, width/2, height/2); // background
+ noStroke();
+ fill(0, 0, 0, 200);
+ rect(340, 30, 80, 30);
+ image(moneySymbol, 310, 30);
+ textSize(30);
+ fill(130, 211, 34);
+ text(money, 360, 40);
+ noFill();
  
  // grid
    for(int y = 0; y < cols; y++) {
@@ -167,7 +202,7 @@ void draw() {
          
     int lane = round((c.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index
     if (lane >= 0 && lane < statusGrid.length) {
-      if (statusGrid[lane] == "active") { // checks if zombies are in lane, makes it shoot
+      if (statusGrid[lane] > 0) { // checks if zombies are in lane, makes it shoot
        c.shoot();
       }
     }
@@ -184,7 +219,7 @@ void draw() {
      
     int lane = round((r.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index 
       if (lane >= 0 && lane < statusGrid.length) {
-      if (statusGrid[lane] == "active") {
+      if (statusGrid[lane] > 0) {
          r.move();
          println("lane", lane, statusGrid[lane]);
        }
@@ -201,20 +236,20 @@ void draw() {
      // find the lane that corresponds to the zombies position
      // have to change the zombies set written array position to what that would translate to as the grid
      int lane = round((z.position.y - 125) / float(tileSize)); // rounds position back to grid index
-     if (lane >= 0 && lane < statusGrid.length) {
-       statusGrid[lane] = "active"; // now units only fire if an enemy is on the screen
+     if (lane >= 0 && lane < statusGrid.length && statusGrid[lane] == 0) {
+       statusGrid[lane] = 1; // now units only fire if an enemy is on the screen
        // still has the staggering/anti-clump
      }
     } 
    }
    
+   // starting waves
    if (zombieLanes.size() <= 0 && canStartWaves) {
     println("last zombie died.");
     waveStart(); 
     canStartWaves = false;
    }
    
-
   // menu
   for (int x = 0; x < units.length; x++) {
     unitSelect[x].display();
@@ -224,23 +259,25 @@ void draw() {
    Wave_Flag wf = waveFlags.get(i);
    wf.display(); 
   }
+  moneyCycle();
 }
 
 void mousePressed() {
   for(int y = 0; y < cols; y++) {
    for(int x = 0; x < rows; x++) {
       if (grid[y][x].isMouseOnTile()) { // mouse position auto rounds to tile position
-        if (currentSelectedUnit == "Cannon") {
+        if (currentSelectedUnit == "Cannon" && money > 25) { // hardcoded prices !!
           cannons.add(new Cannon(grid[y][x].position.x, grid[y][x].position.y));
-          print(grid[y][x].position.x, grid[y][x].position.y);
           currentSelectedUnit = " ";
           placeUnit = true;
+          money -= 25;
         }
         
-        if (currentSelectedUnit == "Rusher") {
+        if (currentSelectedUnit == "Rusher" && money > 15) {
           rushers.add(new Rusher(grid[y][x].position.x, grid[y][x].position.y));
           currentSelectedUnit = " ";
           placeUnit = true;
+          money -= 15;
         }
         
         

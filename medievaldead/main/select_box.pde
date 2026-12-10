@@ -9,6 +9,7 @@ class Select_Box {
   
   PImage cannonBuy;
   PImage rusherBuy;
+  PImage minerBuy; 
   
   Select_Box (float x, float y, float tempSize, String tempContent) { // box position is passed through, as well as its contents.
    position = new PVector(x, y);
@@ -19,6 +20,7 @@ class Select_Box {
    
    cannonBuy = loadImage("animation/towers/cannon/cannonCost.png");
    rusherBuy = loadImage("animation/towers/rusher/rusherCost.png");
+   
    cannonBuy.resize(int(size.x), int(size.y));
    rusherBuy.resize(int(size.x), int(size.y));
   }
