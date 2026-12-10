@@ -26,8 +26,7 @@ class Select_Box {
   void display(){
     rectMode(CENTER);
     stroke(0);
-    fill(col);
-    rect(position.x, position.y, size.x, size.y);
+    noFill();
     
     if (content == "Cannon") {
      image(cannonBuy, position.x, position.y);
@@ -36,14 +35,12 @@ class Select_Box {
     }
     
     if (isMouseOnBox() && !isSelected) { // works the same as a tile
-      noFill();
-      rect(position.x, position.y, size.x - 10, size.y - 10);   
+      rect(position.x, position.y, size.x, size.y);   
     }
     
     if (isSelected) {
       stroke(255, 0, 0);
-      noFill();
-      rect(position.x, position.y, size.x - 10, size.y - 10);
+      rect(position.x, position.y, size.x, size.y);
     }
     
     // shows text of unit type

@@ -6,7 +6,7 @@ int rows = 6;
 int cols = 4;
 
 int tileSize = 55;
-int selectBoxSize = 60;
+int selectBoxSize = 55;
 
 // planning on having units correspond to a number/tile on the array
 
@@ -32,9 +32,15 @@ ArrayList<Zombie> zombieLanes; // has to be this so they can overwrite/spawn on 
 
 // Waves
 boolean startWaves = true;
+boolean canStartWaves = true;
 // wave amount of zombies
 int waveAmount = 0;
 int currentWave = 0;
+
+ArrayList<Wave_Flag> waveFlags;
+
+// Leveling
+int currentLevel = 1;
 
 
 // ART AND ASSETS
@@ -61,6 +67,7 @@ void setup() {
   }
   
   // MENU ======================================
+  waveFlags = new ArrayList<Wave_Flag>();
   // SELECT BOXES  
   unitSelect = new Select_Box[units.length]; // row of currently selectable units
   
@@ -83,20 +90,48 @@ boolean isOnFirstWave = true;
 int laneCap;
 int randomRow;
 
+void resetForLevel() {
+  currentLevel ++;
+  currentWave = 0;
+  waveAmount = 0;
+  //removing all towers
+  for (int j = zombieLanes.size() - 1; j >= 0; j--) {   
+    zombieLanes.remove(j);
+  }
+  
+  for (int j = cannons.size() - 1; j >= 0; j--) {
+    cannons.remove(j);
+  }
+  
+  for (int j = rushers.size() - 1; j >= 0; j--) {
+    rushers.remove(j);
+  }
+}
+
 void waveStart() {
   if (startWaves) {
     currentWave ++;
+    
+    for (int i = 0; i < currentWave; i++) {
+      waveFlags.add(new Wave_Flag(300 + (30*i)));
+    }
+    
+    
+    if (currentWave == 6) {
+      resetForLevel();
+    }
     // each wave we will have 1 big number of zombies that need to be spawned.
     // the game will go through each row/lane and divise the amount and spawn the zombies
     // each lane will have a zombie cap corresponding to the overall amount of zombies that have to be killed.
     if (isOnFirstWave) {
-      waveAmount += random(3, 6);
+      waveAmount = int(random(2, 3)) + currentLevel; // 1 for boost
       isOnFirstWave = false;
     } else {
-      waveAmount += random(5, 8) * currentWave;
+      waveAmount = round(waveAmount / 2);
+      waveAmount += round(random(3, 6) * currentWave / 2) + currentLevel;
     }
     
-    println("summoning", waveAmount, "zombies");
+    println("summoning", waveAmount, "zombies.", "wave:", currentWave);
     
     // set each zombie x position in a table, then differentiate from those positions to prevent clumps
     float[] lanePosX = new float[cols];
@@ -110,6 +145,7 @@ void waveStart() {
       zombieLanes.add(new Zombie(lanePosX[randomRow], grid[randomRow][0].position.y)); // spawn them further back so they dont all clump
       lanePosX[randomRow] += random(40, 20);
     }
+    canStartWaves = true;
   }
 }
 
@@ -168,15 +204,25 @@ void draw() {
      if (lane >= 0 && lane < statusGrid.length) {
        statusGrid[lane] = "active"; // now units only fire if an enemy is on the screen
        // still has the staggering/anti-clump
-       println(lane, "active");
      }
-    }
-      
+    } 
    }
+   
+   if (zombieLanes.size() <= 0 && canStartWaves) {
+    println("last zombie died.");
+    waveStart(); 
+    canStartWaves = false;
+   }
+   
 
   // menu
   for (int x = 0; x < units.length; x++) {
     unitSelect[x].display();
+  }
+  
+  for (int i = waveFlags.size() - 1; i >= 0; i--) {
+   Wave_Flag wf = waveFlags.get(i);
+   wf.display(); 
   }
 }
 

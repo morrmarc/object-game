@@ -84,7 +84,7 @@ class Rusher {
     
     pushMatrix();
     if (isWalking) {
-       image(rusherWalk[walkFrame], position.x, position.y);
+     image(rusherWalk[walkFrame], position.x, position.y);
     } else { 
      image(rusherImg, position.x, position.y);
     }
