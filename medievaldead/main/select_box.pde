@@ -20,9 +20,11 @@ class Select_Box {
    
    cannonBuy = loadImage("animation/towers/cannon/cannonCost.png");
    rusherBuy = loadImage("animation/towers/rusher/rusherCost.png");
+   minerBuy = loadImage("animation/towers/miners/minerCost.png");
    
    cannonBuy.resize(int(size.x), int(size.y));
-   rusherBuy.resize(int(size.x), int(size.y));
+   rusherBuy.resize(int(size.x), int(size.y));  
+   minerBuy.resize(int(size.x), int(size.y));
   }
   
   void display(){
@@ -34,6 +36,8 @@ class Select_Box {
      image(cannonBuy, position.x, position.y);
     } else if (content == "Rusher") {
       image(rusherBuy, position.x, position.y);
+    } else if (content == "Miner") {
+      image(minerBuy, position.x, position.y);
     }
     
     if (isMouseOnBox() && !isSelected) { // works the same as a tile

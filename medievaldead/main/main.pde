@@ -29,7 +29,7 @@ boolean placeUnit = false; // checks if a unit is currently selected
 // Money
 int money = 25; // starts out with 25
 int minerAmount = 1;
-float mineRate = 10000; // 10 seconds to start
+float mineRate = 8000; // 8 seconds to start
 int lastMinedTimer; // cooldown
 
 
@@ -53,6 +53,7 @@ int currentLevel = 1;
 // ART AND ASSETS
 PImage BG;
 PImage moneySymbol;
+PImage minerSymbol;
 
 
 void setup() {
@@ -96,6 +97,8 @@ void setup() {
   BG.resize(400, 400);
   moneySymbol = loadImage("animation/moneySymbol.png");
   moneySymbol.resize(40, 40);
+  minerSymbol = loadImage("animation/towers/miners/miner.png");
+  minerSymbol.resize(40, 40);
 }
 
 
@@ -188,6 +191,10 @@ void draw() {
  text(money, 360, 40);
  noFill();
  
+ image(minerSymbol, 40, 30);
+ fill(255);
+ text("= " + minerAmount, 90, 40);
+ 
  // grid
    for(int y = 0; y < cols; y++) {
      for(int x = 0; x < rows; x++) { 
@@ -262,26 +269,55 @@ void draw() {
   moneyCycle();
 }
 
+void placeUnit(float x, float y) {
+  
+}
+
+
 void mousePressed() {
   for(int y = 0; y < cols; y++) {
    for(int x = 0; x < rows; x++) {
       if (grid[y][x].isMouseOnTile()) { // mouse position auto rounds to tile position
-        if (currentSelectedUnit == "Cannon" && money > 25) { // hardcoded prices !!
-          cannons.add(new Cannon(grid[y][x].position.x, grid[y][x].position.y));
-          currentSelectedUnit = " ";
-          placeUnit = true;
-          money -= 25;
+        for (int j = cannons.size() - 1; j >= 0; j--) {
+          Cannon c = cannons.get(j); 
+          if (c.position != grid[x][y].position) {
+            if (currentSelectedUnit == "Cannon" && money > 25) { // hardcoded prices !!
+              cannons.add(new Cannon(grid[y][x].position.x, grid[y][x].position.y));
+              currentSelectedUnit = " ";
+              placeUnit = true;
+              money -= 25;
+            }
+            
+            if (currentSelectedUnit == "Rusher" && money > 15) {
+              rushers.add(new Rusher(grid[y][x].position.x, grid[y][x].position.y));
+              currentSelectedUnit = " ";
+              placeUnit = true;
+              money -= 15;
+            }
+          }
         }
         
-        if (currentSelectedUnit == "Rusher" && money > 15) {
-          rushers.add(new Rusher(grid[y][x].position.x, grid[y][x].position.y));
-          currentSelectedUnit = " ";
-          placeUnit = true;
-          money -= 15;
+        for (int j = rushers.size() - 1; j >= 0; j--) {
+          Rusher r = rushers.get(j); 
+          if (r.position != grid[x][y].position) {
+            if (currentSelectedUnit == "Cannon" && money > 25) { // hardcoded prices !!
+              cannons.add(new Cannon(grid[y][x].position.x, grid[y][x].position.y));
+              currentSelectedUnit = " ";
+              placeUnit = true;
+              money -= 25;
+            }
+            
+            if (currentSelectedUnit == "Rusher" && money > 15) {
+              rushers.add(new Rusher(grid[y][x].position.x, grid[y][x].position.y));
+              currentSelectedUnit = " ";
+              placeUnit = true;
+              money -= 15;
+            }
+          }
         }
         
         
-       if (placeUnit) {
+        if (placeUnit) {
          for (int z = 0; z < units.length; z++) {
           unitSelect[z].isSelected = false;
          }
@@ -294,6 +330,14 @@ void mousePressed() {
    if (unitSelect[x].isMouseOnBox()) {
     unitSelect[x].isSelected = true;
     currentSelectedUnit = unitSelect[x].content; 
+    
+    if (currentSelectedUnit == "Miner" && money > 15) {
+      currentSelectedUnit = " ";
+      placeUnit = true;
+      unitSelect[x].isSelected = false;
+      minerAmount += 1;
+      money -= 15;
+    }
    }
   }
 
