@@ -26,7 +26,7 @@ class Zombie {
   Zombie (float tempX, float tempY) {
    // normal zombies will slightly differ in speed
    position = new PVector(tempX, tempY);
-   size = new PVector(30, 30);
+   size = new PVector(50, 50);
    walkSpeed = new PVector(random(-0.10, -0.06), 0);
    col = color(68, 165, 62);
    
@@ -44,8 +44,10 @@ class Zombie {
    // Animation
    zombieImg = loadImage("animation/zombies/norm/zombnorm.png");
    zombieWalk = new PImage[2];
+   zombieImg.resize(int(size.x), int(size.y));
    for (int i = 0; i < zombieWalk.length; i++) {
-     zombieWalk[i] = loadImage("animation/zombies/norm/zombnorm " + (i + 1) + ".png");
+     zombieWalk[i] = loadImage("animation/zombies/norm/zombnorm" + (i + 1) + ".png");
+     zombieWalk[i].resize(int(size.x), int(size.y));
    }
   }
   
@@ -93,17 +95,23 @@ class Zombie {
   void move() {
     // zombies will move based on their walkspeed to the left.
     if (canMove) {
+      isWalking = true;
       position.add(walkSpeed);
       hurtBox.position.add(walkSpeed);
+    } else {
+      isWalking = false;
     }
   }
   
   void display() {
     rectMode(CENTER);
     noStroke();
-    fill(col);
+    fill(col, 0);
     rect(position.x, position.y, size.x, size.y);
     hurtBox.display();
+    if (frameCount % 10 == 0) {
+      walkFrame = (walkFrame + 1) % zombieWalk.length;
+    }
     
     pushMatrix();
     if (isWalking) {
