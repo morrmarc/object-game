@@ -21,7 +21,7 @@ class Zombie {
    // normal zombies will slightly differ in speed
    position = new PVector(tempX, tempY);
    size = new PVector(30, 30);
-   walkSpeed = new PVector(random(-0.24, -0.15), 0);
+   walkSpeed = new PVector(random(-0.10, -0.06), 0);
    col = color(68, 165, 62);
    
    HP = 15;

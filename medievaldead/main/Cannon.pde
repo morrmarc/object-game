@@ -11,6 +11,14 @@ class Cannon {
   float HP;
   float DMG;
   
+  PImage cannonImg;
+  PImage cannonLoadImg; 
+  
+  boolean isLoading; // for animation
+  
+  float timeSinceShot; // for animating the loading animation
+  float loadTime;
+  
   Cannon (float x, float y) {
     position = new PVector(x, y);
     size = new PVector(30, 30);
@@ -20,9 +28,17 @@ class Cannon {
     
     fireRate = 5000; // milliseconds / 5 seconds
     lastShotTimer = 0; // set as 0 initally
+    loadTime = 1000;
     
     HP = 10;
     DMG = 3;
+    cannonImg = loadImage("animation/towers/cannon/cannon.png");
+    cannonImg.resize(int(size.x + 10), int(size.y + 10));
+    cannonLoadImg = loadImage("animation/towers/cannon/cannon1.png");
+    cannonLoadImg.resize(int(size.x + 10), int(size.y + 10));
+    
+    imageMode(CENTER);
+    isLoading = false;
   }
   
   void checkCollisions() {
@@ -50,8 +66,12 @@ class Cannon {
   void display() {
     noStroke();
     fill(col);
-    ellipse(position.x, position.y, size.x, size.y);
-    
+    //ellipse(position.x, position.y, size.x, size.y);
+    if (!isLoading) { 
+      image(cannonImg, position.x, position.y);
+    } else { 
+      image(cannonLoadImg, position.x, position.y);
+    }
     for (int i = cannonBalls.size() - 1; i >= 0; i--) { // makes all cannon balls in a list, keeps them at the cannon pos
       Cannon_Ball cannonBall = cannonBalls.get(i);
       cannonBall.activate();
@@ -63,11 +83,17 @@ class Cannon {
   }
   
   void shoot() {
+    timeSinceShot = millis() - lastShotTimer;
     // sends out cannon balls 
     // check if enough time since last shot
-    if (millis() - lastShotTimer >= fireRate) {
+    if (timeSinceShot >= fireRate) { // fire the cannon
       cannonBalls.add(new Cannon_Ball(position));
       lastShotTimer = millis(); // sets last shot as time since current shot
+      isLoading = false;
+    } else if (timeSinceShot >= fireRate - loadTime) { // if the time since shot is greater then how long it takes to reload
+      isLoading = true;
+    } else {
+      isLoading = false; // if nothing else happens
     }
   }
 
@@ -89,7 +115,7 @@ class Cannon_Ball {
     position = new PVector(tempPos.x, tempPos.y);
     size = new PVector(10, 10);
     col = color(0, 0, 0);
-    speed = new PVector(1, 0);
+    speed = new PVector(2, 0);
   }
   
   void activate() {
