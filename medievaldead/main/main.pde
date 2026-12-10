@@ -1,5 +1,6 @@
 Tile[][] grid; // array of tiles
 
+
 // tiles will fill out columns and then go down by rows
 
 int rows = 6;
@@ -8,6 +9,7 @@ int cols = 4;
 int tileSize = 55;
 int selectBoxSize = 55;
 
+boolean[][] towerGrid = new boolean[cols][rows];  // checks for an availiable space
 // planning on having units correspond to a number/tile on the array
 
 // all units will have a table, with a corresponding position relating to the grid
@@ -269,8 +271,20 @@ void draw() {
   moneyCycle();
 }
 
-void placeUnit(float x, float y) {
-  
+void placeUnitFunc(float x, float y) {
+  print("hello", currentSelectedUnit);
+  if (currentSelectedUnit == "Cannon" && money >= 25) { // hardcoded prices !!
+    cannons.add(new Cannon(x, y));
+    currentSelectedUnit = " ";
+    placeUnit = true;
+    money -= 25;
+  }
+  if (currentSelectedUnit == "Rusher" && money >= 15) {
+    rushers.add(new Rusher(x, y));
+    currentSelectedUnit = " ";
+    placeUnit = true;
+    money -= 15;
+  }
 }
 
 
@@ -278,51 +292,17 @@ void mousePressed() {
   for(int y = 0; y < cols; y++) {
    for(int x = 0; x < rows; x++) {
       if (grid[y][x].isMouseOnTile()) { // mouse position auto rounds to tile position
-        for (int j = cannons.size() - 1; j >= 0; j--) {
-          Cannon c = cannons.get(j); 
-          if (c.position != grid[x][y].position) {
-            if (currentSelectedUnit == "Cannon" && money > 25) { // hardcoded prices !!
-              cannons.add(new Cannon(grid[y][x].position.x, grid[y][x].position.y));
-              currentSelectedUnit = " ";
-              placeUnit = true;
-              money -= 25;
-            }
-            
-            if (currentSelectedUnit == "Rusher" && money > 15) {
-              rushers.add(new Rusher(grid[y][x].position.x, grid[y][x].position.y));
-              currentSelectedUnit = " ";
-              placeUnit = true;
-              money -= 15;
-            }
+          if (towerGrid[y][x] == false) {
+            placeUnitFunc(grid[y][x].position.x, grid[y][x].position.y);
+            towerGrid[y][x] = true;
           }
         }
         
-        for (int j = rushers.size() - 1; j >= 0; j--) {
-          Rusher r = rushers.get(j); 
-          if (r.position != grid[x][y].position) {
-            if (currentSelectedUnit == "Cannon" && money > 25) { // hardcoded prices !!
-              cannons.add(new Cannon(grid[y][x].position.x, grid[y][x].position.y));
-              currentSelectedUnit = " ";
-              placeUnit = true;
-              money -= 25;
-            }
-            
-            if (currentSelectedUnit == "Rusher" && money > 15) {
-              rushers.add(new Rusher(grid[y][x].position.x, grid[y][x].position.y));
-              currentSelectedUnit = " ";
-              placeUnit = true;
-              money -= 15;
-            }
-          }
-        }
-        
-        
-        if (placeUnit) {
+       if (placeUnit) {
          for (int z = 0; z < units.length; z++) {
           unitSelect[z].isSelected = false;
          }
        }
-      }
     }
   }
   for (int x = 0; x < units.length; x++) {
