@@ -101,6 +101,17 @@ class Zombie {
     } else {
       isWalking = false;
     }
+    
+    if (position.x < 10) {
+      castleHP -= DMG;
+      int lane = round((position.y - 125) / float(tileSize));
+      statusGrid[lane] --;
+      zombieLanes.remove(this);
+      if (castleHP <= 0) {
+       gameState = 2; 
+      }
+      println(castleHP);
+    }
   }
   
   void display() {
@@ -108,7 +119,6 @@ class Zombie {
     noStroke();
     fill(col, 0);
     rect(position.x, position.y, size.x, size.y);
-    hurtBox.display();
     if (frameCount % 10 == 0) {
       walkFrame = (walkFrame + 1) % zombieWalk.length;
     }

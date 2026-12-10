@@ -35,7 +35,7 @@ int[] statusGrid = new int[cols]; // casts each row as being active (therefore a
 boolean placeUnit = false; // checks if a unit is currently selected
 
 // Money
-int money = 100; // starts out with 25
+int money = 25; // starts out with 25
 int minerAmount = 1;
 float mineRate = 8000; // 8 seconds to start
 int lastMinedTimer; // cooldown
@@ -64,9 +64,17 @@ PImage logoImg;
 PImage playButtonImg;
 Select_Box playButton;
 
+PImage retryButtonImg;
+Select_Box retryButton;
 
 PImage moneySymbol;
 PImage minerSymbol;
+
+PImage tutorial;
+PImage redX;
+
+Select_Box tutorialStop;
+
 
 
 // MUSIC
@@ -119,11 +127,21 @@ void setup() {
   logoImg.resize(350, 300);
   playButton = new Select_Box(float(width/2), float(340), 1, "playButton");
   
+  retryButtonImg = loadImage("animation/retryButton.png");
+  retryButtonImg.resize(200, 100);
+  retryButton = new Select_Box(float(width/2), float(height/2), 1, "retryButton");
+  
   moneySymbol = loadImage("animation/moneySymbol.png");
   
   moneySymbol.resize(40, 40);
   minerSymbol = loadImage("animation/towers/miners/miner.png");
   minerSymbol.resize(40, 40);
+  
+  tutorial = loadImage("animation/minerequalsmoney.png");
+  tutorial.resize(200, 100);
+  redX = loadImage("enviornment/xButton.png");
+  redX.resize(50, 50);
+  tutorialStop = new Select_Box(100, 140, 1, "tutorialStop");
   
   // MUSIC I made it myself
   track01 = new SoundFile(this, "music/purpose.wav");
@@ -230,6 +248,14 @@ void draw() {
    image(logoImg, width/2, height/2);
    playButton.display();
  }
+  if (gameState == 2) {
+    retryButton.display();
+  }
+
+ if (gameState == 4) {
+   image(tutorial, width/2, height/2);
+   tutorialStop.display();
+ }
  
  if (gameState == 1) {
    noStroke();
@@ -309,22 +335,11 @@ void draw() {
        if (lane >= 0 && lane < statusGrid.length && statusGrid[lane] == 0) {
          statusGrid[lane] = 1; // now units only fire if an enemy is on the screen
          // still has the staggering/anti-clump
-       }
-       
-       if (z.position.x > 395) {
-        castleHP -= z.DMG;
-        zombieLanes.remove(j);
-        statusGrid[lane] --;
-        println(castleHP);
-       }
+       } 
       } 
      }
      
-     // starting waves
-     if (zombieLanes.size() <= 0 && !haveStartedWaves) {
-      println("last zombie died.");
-      waveStart(); 
-     }
+
      
     // menu
     for (int x = 0; x < units.length; x++) {
@@ -335,7 +350,13 @@ void draw() {
      Wave_Flag wf = waveFlags.get(i);
      wf.display(); 
     }
-    moneyCycle();
+    
+
+       // starting waves
+   if (zombieLanes.size() <= 0 && startWaves) {
+    println("last zombie died.");
+    waveStart(); 
+   }
  }
  
  // constant music
@@ -401,7 +422,22 @@ void mousePressed() {
   }
   if (playButton.isMouseOnBox()) {
     if (gameState == 0) {
+      gameState = 4;
+      waveStart();
+    }
+  }
+  if (retryButton.isMouseOnBox()) {
+    if (gameState == 2) {
       gameState = 1;
+      waveStart();
+      currentLevel = 0;
+      resetForLevel();
+    }
+  }
+  if (tutorialStop.isMouseOnBox()) {
+    if (gameState == 4) {
+      gameState = 1;
+
       waveStart();
     }
   }
