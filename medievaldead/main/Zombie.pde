@@ -56,7 +56,7 @@ class Zombie {
    for (int j = cannons.size() - 1; j >= 0; j--) {
      Cannon c = cannons.get(j);
    
-     if (circleRectHit(c.position.x, c.position.y, c.size.x / 2.0, hurtBox.position.x, hurtBox.position.y, hurtBox.size.x, hurtBox.size.y)) {
+     if (rectRectHit(hurtBox.position.x, hurtBox.position.y, hurtBox.size.x, hurtBox.size.y, c.position.x, c.position.y, c.size.x, c.size.y)) {
         deployHurtBox();
         canMove = false;
 

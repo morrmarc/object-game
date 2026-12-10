@@ -20,10 +20,11 @@ int castleHP = 20;
 // all units will have a table, with a corresponding position relating to the grid
 
 // units in the game
-String[] units = {"Cannon", "Rusher", "Miner"};
+String[] units = {"Cannon", "Rusher", "Toaster", "Miner"};
 
 ArrayList<Cannon> cannons; // all cannons
 ArrayList<Rusher> rushers;
+ArrayList<Electric_Toaster> toasters;
 
 // Selection boxes
 Select_Box[] unitSelect; // bottom row that allows you to select units
@@ -34,7 +35,7 @@ int[] statusGrid = new int[cols]; // casts each row as being active (therefore a
 boolean placeUnit = false; // checks if a unit is currently selected
 
 // Money
-int money = 25; // starts out with 25
+int money = 100; // starts out with 25
 int minerAmount = 1;
 float mineRate = 8000; // 8 seconds to start
 int lastMinedTimer; // cooldown
@@ -78,7 +79,6 @@ int currentSong = 0;
 float musicTimer = 0; // song transitions
 
 
-
 void setup() {
   size(400, 400); 
   rectMode(CENTER);
@@ -89,6 +89,7 @@ void setup() {
   grid = new Tile[cols][rows];
   cannons = new ArrayList<Cannon>();
   rushers = new ArrayList<Rusher>();
+  toasters = new ArrayList<Electric_Toaster>();
   zombieLanes = new ArrayList<Zombie>();
   
   for(int y = 0; y < cols; y++) {
@@ -161,22 +162,17 @@ void resetForLevel() {
   money = 25;
   minerAmount = 0;
   //removing all towers
-  for (int j = zombieLanes.size() - 1; j >= 0; j--) {   
-    zombieLanes.remove(j);
-  }
+  zombieLanes.clear();
   
-  for (int j = cannons.size() - 1; j >= 0; j--) {
-    cannons.remove(j);
-  }
-  
-  for (int j = rushers.size() - 1; j >= 0; j--) {
-    rushers.remove(j);
-  }
+  cannons.clear();
+
+  rushers.clear();
 }
 
 void waveStart() {
   println(startWaves);
   if (startWaves) {
+    zombieLanes.clear();
     haveStartedWaves = true;
     currentWave ++;
     
@@ -287,6 +283,19 @@ void draw() {
       }
      }
      
+    for (int j = toasters.size() - 1; j >= 0; j--) {
+       Electric_Toaster et = toasters.get(j); 
+       et.checkCollisions();
+       et.display();
+       int lane = round((et.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index
+      if (lane >= 0 && lane < statusGrid.length) {
+        if (statusGrid[lane] > 0) { // checks if zombies are in lane, makes it shoot
+         et.shoot();
+        }
+      }
+    }
+
+     
      for (int j = zombieLanes.size() - 1; j >= 0; j--) { // checking zombie array list
       Zombie z = zombieLanes.get(j);
       z.checkCollisions();
@@ -348,6 +357,12 @@ void placeUnitFunc(float x, float y) {
     placeUnit = true;
     money -= 15;
   }
+  if (currentSelectedUnit == "Toaster" && money >= 100) {
+    toasters.add(new Electric_Toaster(x, y));
+    currentSelectedUnit = " ";
+    placeUnit = true;
+    money -= 100;
+  }
 }
 
 
@@ -385,7 +400,9 @@ void mousePressed() {
     }
   }
   if (playButton.isMouseOnBox()) {
-    gameState = 1;
-    waveStart();
+    if (gameState == 0) {
+      gameState = 1;
+      waveStart();
+    }
   }
 }
