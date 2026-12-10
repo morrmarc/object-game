@@ -28,7 +28,7 @@ class Cannon {
     
     fireRate = 5000; // milliseconds / 5 seconds
     lastShotTimer = 0; // set as 0 initally
-    loadTime = 1000;
+    loadTime = 2000; // reloading animation time
     
     HP = 10;
     DMG = 3;
