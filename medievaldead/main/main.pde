@@ -1,3 +1,8 @@
+// WELCOME TO MEDIEVAL ZOMBIES!
+// SPAWN MINERS TO GET MORE MONEY
+// MANAGE YOUR TOWERS AGAINST THE ZOMBIES AND DONT LET THEM GET THROUGH
+
+
 import processing.sound.*;
 
 int gameState = 0;
@@ -75,7 +80,8 @@ PImage redX;
 
 Select_Box tutorialStop;
 
-
+PImage[] hearts;
+int heartFrame;
 
 // MUSIC
 SoundFile track01;
@@ -143,6 +149,12 @@ void setup() {
   redX.resize(50, 50);
   tutorialStop = new Select_Box(100, 140, 1, "tutorialStop");
   
+   hearts = new PImage[3];
+  for (int i = 0; i < hearts.length; i++) {
+   hearts[i] = loadImage("animation/healthheart/heartfull" + (i + 1) + ".png");
+   hearts[i].resize(40, 40);
+  }
+  
   // MUSIC I made it myself
   track01 = new SoundFile(this, "music/purpose.wav");
   track02 = new SoundFile(this, "music/ambiencenight.wav");
@@ -179,6 +191,7 @@ void resetForLevel() {
   waveAmount = 0;
   money = 25;
   minerAmount = 0;
+  castleHP = 20;
   //removing all towers
   zombieLanes.clear();
   
@@ -189,7 +202,7 @@ void resetForLevel() {
 
 void waveStart() {
   println(startWaves);
-  if (startWaves) {
+  if (startWaves && currentLevel < 6) {
     zombieLanes.clear();
     haveStartedWaves = true;
     currentWave ++;
@@ -270,6 +283,16 @@ void draw() {
    image(minerSymbol, 40, 30);
    fill(255);
    text("= " + minerAmount, 90, 40);
+   
+   image(hearts[heartFrame], width/2, 40); 
+   
+   if (castleHP >= 18) {
+     heartFrame = 0;
+   } else if (castleHP < 18 && castleHP >= 10) {
+     heartFrame = 1;
+   } else if (castleHP < 10 && castleHP > 0) {
+     heartFrame = 2;
+   }
    
    // grid
      for(int y = 0; y < cols; y++) {
@@ -423,7 +446,6 @@ void mousePressed() {
   if (playButton.isMouseOnBox()) {
     if (gameState == 0) {
       gameState = 4;
-      waveStart();
     }
   }
   if (retryButton.isMouseOnBox()) {
@@ -437,8 +459,6 @@ void mousePressed() {
   if (tutorialStop.isMouseOnBox()) {
     if (gameState == 4) {
       gameState = 1;
-
-      waveStart();
     }
   }
 }
