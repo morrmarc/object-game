@@ -1,0 +1,262 @@
+Tile[][] grid; // array of tiles
+
+// tiles will fill out columns and then go down by rows
+
+int rows = 6;
+int cols = 4;
+
+int tileSize = 55;
+int selectBoxSize = 55;
+
+// planning on having units correspond to a number/tile on the array
+
+// all units will have a table, with a corresponding position relating to the grid
+
+// units in the game
+String[] units = {"Cannon", "Rusher"};
+
+ArrayList<Cannon> cannons; // all cannons
+ArrayList<Rusher> rushers;
+
+// Selection boxes
+Select_Box[] unitSelect; // bottom row that allows you to select units
+
+String currentSelectedUnit; // string that shows current selected unit
+int[] statusGrid = new int[cols]; // casts each row as being active (therefore allowing towers to activate)
+
+boolean placeUnit = false; // checks if a unit is currently selected
+
+// Zombies
+// Zombies will be added to a arraylist and then spawned
+ArrayList<Zombie> zombieLanes; // has to be this so they can overwrite/spawn on the same lane
+
+// Waves
+boolean startWaves = true;
+boolean canStartWaves = true;
+// wave amount of zombies
+int waveAmount = 0;
+int currentWave = 0;
+
+ArrayList<Wave_Flag> waveFlags;
+
+// Leveling
+int currentLevel = 1;
+
+
+// ART AND ASSETS
+PImage BG;
+
+
+void setup() {
+  size(400, 400); 
+  rectMode(CENTER);
+  imageMode(CENTER);
+  
+  // GRID ======================================
+  grid = new Tile[cols][rows];
+  cannons = new ArrayList<Cannon>();
+  rushers = new ArrayList<Rusher>();
+  zombieLanes = new ArrayList<Zombie>();
+  
+  for(int y = 0; y < cols; y++) {
+    for(int x = 0; x < rows; x++) {
+      boolean colorOdds; // making the grid colors alternate
+      colorOdds = (x + y) % 2 != 0; // checks if both of the grid indexes are divisible by zero
+      grid[y][x] = new Tile(50 + (x * tileSize), 125 + (y * tileSize), tileSize, colorOdds); // makes tile at grid x and y position and sets offset
+    }
+  }
+  
+  // MENU ======================================
+  waveFlags = new ArrayList<Wave_Flag>();
+  // SELECT BOXES  
+  unitSelect = new Select_Box[units.length]; // row of currently selectable units
+  
+  for (int x = 0; x < units.length; x++) {
+    unitSelect[x] = new Select_Box(50 + (x * selectBoxSize), 350, selectBoxSize, units[x]);
+  }
+
+  // ZOMBIES ===================================
+  waveStart();
+
+  
+  // ART ========================================
+  BG = loadImage("enviornment/field.png");
+  BG.resize(400, 400);
+}
+
+
+// checks if game is in first wave, wont spawn as much.
+boolean isOnFirstWave = true;
+int laneCap;
+int randomRow;
+
+void resetForLevel() {
+  currentLevel ++;
+  currentWave = 0;
+  waveAmount = 0;
+  //removing all towers
+  for (int j = zombieLanes.size() - 1; j >= 0; j--) {   
+    zombieLanes.remove(j);
+  }
+  
+  for (int j = cannons.size() - 1; j >= 0; j--) {
+    cannons.remove(j);
+  }
+  
+  for (int j = rushers.size() - 1; j >= 0; j--) {
+    rushers.remove(j);
+  }
+}
+
+void waveStart() {
+  if (startWaves) {
+    currentWave ++;
+    
+    for (int i = 0; i < currentWave; i++) {
+      waveFlags.add(new Wave_Flag(300 + (30*i)));
+    }
+    
+    
+    if (currentWave == 6) {
+      resetForLevel();
+    }
+    // each wave we will have 1 big number of zombies that need to be spawned.
+    // the game will go through each row/lane and divise the amount and spawn the zombies
+    // each lane will have a zombie cap corresponding to the overall amount of zombies that have to be killed.
+    if (isOnFirstWave) {
+      waveAmount = int(random(2, 3)) + currentLevel; // 1 for boost
+      isOnFirstWave = false;
+    } else {
+      waveAmount = round(waveAmount / 2);
+      waveAmount += round(random(3, 6) * currentWave / 2) + currentLevel;
+    }
+    
+    println("summoning", waveAmount, "zombies.", "wave:", currentWave);
+    
+    // set each zombie x position in a table, then differentiate from those positions to prevent clumps
+    float[] lanePosX = new float[cols];
+    for (int x = 0; x < cols; x++) {
+      lanePosX[x] = width + random(20, 80); // random x start position
+    }
+    
+    // picks random row based
+    for (int i = 0; i < waveAmount; i++) {
+      randomRow = int(random(grid.length));
+      zombieLanes.add(new Zombie(lanePosX[randomRow], grid[randomRow][0].position.y)); // spawn them further back so they dont all clump
+      lanePosX[randomRow] += random(40, 20);
+    }
+    canStartWaves = true;
+  }
+}
+
+void draw() {
+ background(255);
+ image(BG, width/2, height/2); // background
+ 
+ // grid
+   for(int y = 0; y < cols; y++) {
+     for(int x = 0; x < rows; x++) { 
+       grid[y][x].display();  // loops through the array and displays each object
+     }
+   }
+   
+   for (int j = cannons.size() - 1; j >= 0; j--) {
+    Cannon c = cannons.get(j);
+    c.checkCollisions();
+    c.display();
+         
+    int lane = round((c.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index
+    if (lane >= 0 && lane < statusGrid.length) {
+      if (statusGrid[lane] > 0) { // checks if zombies are in lane, makes it shoot
+       c.shoot();
+      }
+    }
+   }
+   
+  for (int j = rushers.size() - 1; j >= 0; j--) {
+    Rusher r = rushers.get(j);
+    r.checkCollisions();
+    r.display();
+    
+    if (r.position.x > width) {
+      rushers.remove(j);
+    }
+     
+    int lane = round((r.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index 
+      if (lane >= 0 && lane < statusGrid.length) {
+      if (statusGrid[lane] > 0) {
+         r.move();
+         println("lane", lane, statusGrid[lane]);
+       }
+    }
+   }
+   
+   for (int j = zombieLanes.size() - 1; j >= 0; j--) { // checking zombie array list
+    Zombie z = zombieLanes.get(j);
+    z.checkCollisions();
+    z.display();
+    z.move();
+    
+    if (z.position.x < 390 && z.position.x > 0) {
+     // find the lane that corresponds to the zombies position
+     // have to change the zombies set written array position to what that would translate to as the grid
+     int lane = round((z.position.y - 125) / float(tileSize)); // rounds position back to grid index
+     if (lane >= 0 && lane < statusGrid.length && statusGrid[lane] == 0) {
+       statusGrid[lane] += 1; // now units only fire if an enemy is on the screen, only needs to check if theres at least 1 zombie in said lane.
+     }
+    } 
+   }
+   
+   
+   if (zombieLanes.size() <= 0 && canStartWaves) {
+    println("last zombie died.");
+    waveStart(); 
+    canStartWaves = false;
+   }
+   
+
+  // menu
+  for (int x = 0; x < units.length; x++) {
+    unitSelect[x].display();
+  }
+  
+  for (int i = waveFlags.size() - 1; i >= 0; i--) {
+   Wave_Flag wf = waveFlags.get(i);
+   wf.display(); 
+  }
+}
+
+void mousePressed() {
+  for(int y = 0; y < cols; y++) {
+   for(int x = 0; x < rows; x++) {
+      if (grid[y][x].isMouseOnTile()) { // mouse position auto rounds to tile position
+        if (currentSelectedUnit == "Cannon") {
+          cannons.add(new Cannon(grid[y][x].position.x, grid[y][x].position.y));
+          currentSelectedUnit = " ";
+          placeUnit = true;
+        }
+        
+        if (currentSelectedUnit == "Rusher") {
+          rushers.add(new Rusher(grid[y][x].position.x, grid[y][x].position.y));
+          currentSelectedUnit = " ";
+          placeUnit = true;
+        }
+        
+        
+       if (placeUnit) {
+         for (int z = 0; z < units.length; z++) {
+          unitSelect[z].isSelected = false;
+         }
+       }
+      }
+    }
+  }
+  for (int x = 0; x < units.length; x++) {
+   unitSelect[x].isSelected = false;
+   if (unitSelect[x].isMouseOnBox()) {
+    unitSelect[x].isSelected = true;
+    currentSelectedUnit = unitSelect[x].content; 
+   }
+  }
+
+}
