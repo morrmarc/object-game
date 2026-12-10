@@ -65,8 +65,9 @@ class Cannon {
   
   void display() {
     noStroke();
+    fill(col, 0);
+    rect(position.x, position.y, size.x, size.y); // for collisions
     fill(col);
-    //ellipse(position.x, position.y, size.x, size.y);
     if (!isLoading) { 
       image(cannonImg, position.x, position.y);
     } else { 
