@@ -17,6 +17,12 @@ class Zombie {
   
   Hurt_Box hurtBox;
   
+  PImage zombieImg;
+  PImage[] zombieWalk;
+  int walkFrame;
+  
+  boolean isWalking;
+  
   Zombie (float tempX, float tempY) {
    // normal zombies will slightly differ in speed
    position = new PVector(tempX, tempY);
@@ -34,6 +40,13 @@ class Zombie {
    hurtBox = new Hurt_Box(position.x - 23, position.y, size.x / 2, size.y);
    canMove = true;
    hasAttacked = false;
+   
+   // Animation
+   zombieImg = loadImage("animation/zombies/norm/zombnorm.png");
+   zombieWalk = new PImage[2];
+   for (int i = 0; i < zombieWalk.length; i++) {
+     zombieWalk[i] = loadImage("animation/zombies/norm/zombnorm " + (i + 1) + ".png");
+   }
   }
   
   void checkCollisions() { // sets if the zombie has a target or not, changed this function to object so that it is individual
@@ -91,6 +104,14 @@ class Zombie {
     fill(col);
     rect(position.x, position.y, size.x, size.y);
     hurtBox.display();
+    
+    pushMatrix();
+    if (isWalking) {
+       image(zombieWalk[walkFrame], position.x, position.y);
+    } else { 
+     image(zombieImg, position.x, position.y);
+    }
+    popMatrix();
   }
   
   void deployHurtBox() {
