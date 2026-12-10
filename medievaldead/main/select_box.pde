@@ -7,12 +7,20 @@ class Select_Box {
   
   boolean isSelected; // visual for what box is selected
   
+  PImage cannonBuy;
+  PImage rusherBuy;
+  
   Select_Box (float x, float y, float tempSize, String tempContent) { // box position is passed through, as well as its contents.
    position = new PVector(x, y);
    size = new PVector(tempSize, tempSize);
    col = color(255, 255, 255);
    content = tempContent;
    isSelected = false;
+   
+   cannonBuy = loadImage("animation/towers/cannon/cannonCost.png");
+   rusherBuy = loadImage("animation/towers/rusher/rusherCost.png");
+   cannonBuy.resize(int(size.x), int(size.y));
+   rusherBuy.resize(int(size.x), int(size.y));
   }
   
   void display(){
@@ -21,20 +29,24 @@ class Select_Box {
     fill(col);
     rect(position.x, position.y, size.x, size.y);
     
+    if (content == "Cannon") {
+     image(cannonBuy, position.x, position.y);
+    } else if (content == "Rusher") {
+      image(rusherBuy, position.x, position.y);
+    }
+    
     if (isMouseOnBox() && !isSelected) { // works the same as a tile
-      rect(position.x, position.y, size.x - 10, size.y - 10);
+      noFill();
+      rect(position.x, position.y, size.x - 10, size.y - 10);   
     }
     
     if (isSelected) {
       stroke(255, 0, 0);
+      noFill();
       rect(position.x, position.y, size.x - 10, size.y - 10);
     }
     
     // shows text of unit type
-    textAlign(CENTER);
-    textSize(10);
-    fill(0);
-    text(content, position.x, position.y);
   }
   
   

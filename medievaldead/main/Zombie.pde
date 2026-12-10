@@ -26,7 +26,7 @@ class Zombie {
   Zombie (float tempX, float tempY) {
    // normal zombies will slightly differ in speed
    position = new PVector(tempX, tempY);
-   size = new PVector(50, 50);
+   size = new PVector(40, 40);
    walkSpeed = new PVector(random(-0.10, -0.06), 0);
    col = color(68, 165, 62);
    
@@ -37,17 +37,17 @@ class Zombie {
    atkDuration = 150;
    lastAttackTimer = millis();
    
-   hurtBox = new Hurt_Box(position.x - 23, position.y, size.x / 2, size.y);
+   hurtBox = new Hurt_Box(position.x - 15, position.y, 10, size.y);
    canMove = true;
    hasAttacked = false;
    
    // Animation
    zombieImg = loadImage("animation/zombies/norm/zombnorm.png");
    zombieWalk = new PImage[2];
-   zombieImg.resize(int(size.x), int(size.y));
+   zombieImg.resize(int(size.x + 10), int(size.y + 10));
    for (int i = 0; i < zombieWalk.length; i++) {
      zombieWalk[i] = loadImage("animation/zombies/norm/zombnorm" + (i + 1) + ".png");
-     zombieWalk[i].resize(int(size.x), int(size.y));
+     zombieWalk[i].resize(int(size.x + 10), int(size.y + 10));
    }
   }
   

@@ -21,7 +21,7 @@ class Cannon {
   
   Cannon (float x, float y) {
     position = new PVector(x, y);
-    size = new PVector(30, 30);
+    size = new PVector(55, 55);
     col = color(0, 0, 0);
     
     cannonBalls = new ArrayList<Cannon_Ball>();
@@ -33,9 +33,9 @@ class Cannon {
     HP = 10;
     DMG = 3;
     cannonImg = loadImage("animation/towers/cannon/cannon.png");
-    cannonImg.resize(int(size.x + 10), int(size.y + 10));
+    cannonImg.resize(int(size.x), int(size.y));
     cannonLoadImg = loadImage("animation/towers/cannon/cannon1.png");
-    cannonLoadImg.resize(int(size.x + 10), int(size.y + 10));
+    cannonLoadImg.resize(int(size.x), int(size.y));
     
     imageMode(CENTER);
     isLoading = false;

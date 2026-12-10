@@ -17,9 +17,15 @@ class Rusher {
   
   Hurt_Box hurtBox;
   
+  PImage rusherImg;
+  PImage[] rusherWalk;
+  int walkFrame;
+  
+  boolean isWalking;
+  
   Rusher (float tempX, float tempY) {
     position = new PVector(tempX, tempY);
-    size = new PVector(30, 30);
+    size = new PVector(40, 40);
     walkSpeed = new PVector(random(0.6, 0.8), 0);
     col = color(250, 155, 38);
     
@@ -30,9 +36,18 @@ class Rusher {
     atkDuration = 150;
     lastAttackTimer = millis();
     
-    hurtBox = new Hurt_Box(position.x + 25, position.y, size.x / 1.5, size.y);
+    hurtBox = new Hurt_Box(position.x + 15, position.y, 10, size.y);
     canMove = true;
     hasAttacked = false;
+    
+    rusherImg = loadImage("animation/towers/rusher/rusher.png");
+    rusherImg.resize(int(size.x + 10), int(size.y + 10));
+    rusherWalk = new PImage[2];
+
+    for (int i = 0; i < rusherWalk.length; i++) {
+     rusherWalk[i] = loadImage("animation/towers/rusher/rusher" + (i + 1) + ".png");
+     rusherWalk[i].resize(int(size.x + 10), int(size.y + 10));
+    }
   }
   
   void checkCollisions() {
@@ -56,20 +71,34 @@ class Rusher {
     }
   } 
   
-  
   void display() {
     rectMode(CENTER);
     noStroke();
-    fill(col);
+    fill(col, 0);
     rect(position.x, position.y, size.x, size.y); // no point in calling 2 functions
     hurtBox.display();
+    
+    if (frameCount % 10 == 0) {
+      walkFrame = (walkFrame + 1) % rusherWalk.length;
+    }
+    
+    pushMatrix();
+    if (isWalking) {
+       image(rusherWalk[walkFrame], position.x, position.y);
+    } else { 
+     image(rusherImg, position.x, position.y);
+    }
+    popMatrix();
   }
   
   void move() {
     // works the same as a zombie. moves to the right instead.
     if (canMove) {
+      isWalking = true;
       position.add(walkSpeed); // once the rusher reaches a zombie, it will stop and start doing damage.
       hurtBox.position.add(walkSpeed);
+    } else {
+      isWalking = false;
     }
   }
   

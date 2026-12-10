@@ -5,8 +5,8 @@ Tile[][] grid; // array of tiles
 int rows = 6;
 int cols = 4;
 
-int tileSize = 50;
-int selectBoxSize = 50;
+int tileSize = 55;
+int selectBoxSize = 60;
 
 // planning on having units correspond to a number/tile on the array
 
@@ -56,7 +56,7 @@ void setup() {
     for(int x = 0; x < rows; x++) {
       boolean colorOdds; // making the grid colors alternate
       colorOdds = (x + y) % 2 != 0; // checks if both of the grid indexes are divisible by zero
-      grid[y][x] = new Tile(50 + (x * tileSize), 130 + (y * tileSize), tileSize, colorOdds); // makes tile at grid x and y position and sets offset
+      grid[y][x] = new Tile(50 + (x * tileSize), 125 + (y * tileSize), tileSize, colorOdds); // makes tile at grid x and y position and sets offset
     }
   }
   
@@ -70,9 +70,7 @@ void setup() {
 
   // ZOMBIES ===================================
   waveStart();
-  
-  
-  
+
   
   // ART ========================================
   BG = loadImage("enviornment/field.png");
@@ -110,9 +108,6 @@ void waveStart() {
     for (int i = 0; i < waveAmount; i++) {
       randomRow = int(random(grid.length));
       zombieLanes.add(new Zombie(lanePosX[randomRow], grid[randomRow][0].position.y)); // spawn them further back so they dont all clump
-      
-      statusGrid[randomRow] = "active";
-      println("at lane", randomRow);
       lanePosX[randomRow] += random(40, 20);
     }
   }
@@ -134,9 +129,9 @@ void draw() {
     c.checkCollisions();
     c.display();
          
-    int lane = round((c.position.y - 130) / float(tileSize)); // finds y that is active, rounds position back to grid index
+    int lane = round((c.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index
     if (lane >= 0 && lane < statusGrid.length) {
-      if (statusGrid[lane] != null) { // checks if zombies are in lane, makes it shoot
+      if (statusGrid[lane] == "active") { // checks if zombies are in lane, makes it shoot
        c.shoot();
       }
     }
@@ -146,11 +141,16 @@ void draw() {
     Rusher r = rushers.get(j);
     r.checkCollisions();
     r.display();
+    
+    if (r.position.x > width) {
+      rushers.remove(j);
+    }
      
-    int lane = round((r.position.y - 130) / float(tileSize)); // finds y that is active, rounds position back to grid index 
+    int lane = round((r.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index 
       if (lane >= 0 && lane < statusGrid.length) {
-      if (statusGrid[lane] != null) { // checks if zombies are in lane, makes it shoot
+      if (statusGrid[lane] == "active") {
          r.move();
+         println("lane", lane, statusGrid[lane]);
        }
     }
    }
@@ -164,12 +164,11 @@ void draw() {
     if (z.position.x < 390 && z.position.x > 0) {
      // find the lane that corresponds to the zombies position
      // have to change the zombies set written array position to what that would translate to as the grid
-     int lane = round((z.position.y - 130) / float(tileSize)); // rounds position back to grid index
+     int lane = round((z.position.y - 125) / float(tileSize)); // rounds position back to grid index
      if (lane >= 0 && lane < statusGrid.length) {
-       if (statusGrid[lane] != null) {
-         statusGrid[lane] = "active"; // now units only fire if an enemy is on the screen
-         // still has the staggering/anti-clump
-       }
+       statusGrid[lane] = "active"; // now units only fire if an enemy is on the screen
+       // still has the staggering/anti-clump
+       println(lane, "active");
      }
     }
       
