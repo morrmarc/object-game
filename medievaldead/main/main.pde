@@ -1,5 +1,6 @@
-Tile[][] grid; // array of tiles
+int gameState = 0;
 
+Tile[][] grid; // array of tiles
 
 // tiles will fill out columns and then go down by rows
 
@@ -54,6 +55,11 @@ int currentLevel = 1;
 
 // ART AND ASSETS
 PImage BG;
+PImage logoImg;
+PImage playButtonImg;
+Select_Box playButton;
+
+
 PImage moneySymbol;
 PImage minerSymbol;
 
@@ -97,7 +103,12 @@ void setup() {
   // ART ========================================
   BG = loadImage("enviornment/field.png");
   BG.resize(400, 400);
+  logoImg = loadImage("enviornment/logo.png");
+  logoImg.resize(350, 300);
+  playButton = new Select_Box(float(width/2), float(340), 1, "playButton");
+  
   moneySymbol = loadImage("animation/moneySymbol.png");
+  
   moneySymbol.resize(40, 40);
   minerSymbol = loadImage("animation/towers/miners/miner.png");
   minerSymbol.resize(40, 40);
@@ -136,7 +147,6 @@ void waveStart() {
     for (int i = 0; i < currentWave; i++) {
       waveFlags.add(new Wave_Flag(300 + (30*i)));
     }
-    
     
     if (currentWave == 6) {
       resetForLevel();
@@ -184,91 +194,99 @@ void moneyCycle() {
 void draw() {
  background(255);
  image(BG, width/2, height/2); // background
- noStroke();
- fill(0, 0, 0, 200);
- rect(340, 30, 80, 30);
- image(moneySymbol, 310, 30);
- textSize(30);
- fill(130, 211, 34);
- text(money, 360, 40);
- noFill();
  
- image(minerSymbol, 40, 30);
- fill(255);
- text("= " + minerAmount, 90, 40);
+ if (gameState == 0) {
+   image(logoImg, width/2, height/2);
+   playButton.display();
+ }
  
- // grid
-   for(int y = 0; y < cols; y++) {
-     for(int x = 0; x < rows; x++) { 
-       grid[y][x].display();  // loops through the array and displays each object
-     }
-   }
+ if (gameState == 1) {
+   noStroke();
+   fill(0, 0, 0, 200);
+   rect(340, 30, 80, 30);
+   image(moneySymbol, 310, 30);
+   textSize(30);
+   fill(130, 211, 34);
+   text(money, 360, 40);
+   noFill();
    
-   for (int j = cannons.size() - 1; j >= 0; j--) {
-    Cannon c = cannons.get(j);
-    c.checkCollisions();
-    c.display();
-         
-    int lane = round((c.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index
-    if (lane >= 0 && lane < statusGrid.length) {
-      if (statusGrid[lane] > 0) { // checks if zombies are in lane, makes it shoot
-       c.shoot();
-      }
-    }
-   }
+   image(minerSymbol, 40, 30);
+   fill(255);
+   text("= " + minerAmount, 90, 40);
    
-  for (int j = rushers.size() - 1; j >= 0; j--) {
-    Rusher r = rushers.get(j);
-    r.checkCollisions();
-    r.display();
-    
-    if (r.position.x > width) {
-      rushers.remove(j);
-    }
-     
-    int lane = round((r.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index 
-      if (lane >= 0 && lane < statusGrid.length) {
-      if (statusGrid[lane] > 0) {
-         r.move();
-         println("lane", lane, statusGrid[lane]);
+   // grid
+     for(int y = 0; y < cols; y++) {
+       for(int x = 0; x < rows; x++) { 
+         grid[y][x].display();  // loops through the array and displays each object
        }
-    }
-   }
-   
-   for (int j = zombieLanes.size() - 1; j >= 0; j--) { // checking zombie array list
-    Zombie z = zombieLanes.get(j);
-    z.checkCollisions();
-    z.display();
-    z.move();
-    
-    if (z.position.x < 390 && z.position.x > 0) {
-     // find the lane that corresponds to the zombies position
-     // have to change the zombies set written array position to what that would translate to as the grid
-     int lane = round((z.position.y - 125) / float(tileSize)); // rounds position back to grid index
-     if (lane >= 0 && lane < statusGrid.length && statusGrid[lane] == 0) {
-       statusGrid[lane] = 1; // now units only fire if an enemy is on the screen
-       // still has the staggering/anti-clump
      }
-    } 
-   }
-   
-   // starting waves
-   if (zombieLanes.size() <= 0 && canStartWaves) {
-    println("last zombie died.");
-    waveStart(); 
-    canStartWaves = false;
-   }
-   
-  // menu
-  for (int x = 0; x < units.length; x++) {
-    unitSelect[x].display();
-  }
-  
-  for (int i = waveFlags.size() - 1; i >= 0; i--) {
-   Wave_Flag wf = waveFlags.get(i);
-   wf.display(); 
-  }
-  moneyCycle();
+     
+     for (int j = cannons.size() - 1; j >= 0; j--) {
+      Cannon c = cannons.get(j);
+      c.checkCollisions();
+      c.display();
+           
+      int lane = round((c.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index
+      if (lane >= 0 && lane < statusGrid.length) {
+        if (statusGrid[lane] > 0) { // checks if zombies are in lane, makes it shoot
+         c.shoot();
+        }
+      }
+     }
+     
+    for (int j = rushers.size() - 1; j >= 0; j--) {
+      Rusher r = rushers.get(j);
+      r.checkCollisions();
+      r.display();
+      
+      if (r.position.x > width) {
+        rushers.remove(j);
+      }
+       
+      int lane = round((r.position.y - 125) / float(tileSize)); // finds y that is active, rounds position back to grid index 
+        if (lane >= 0 && lane < statusGrid.length) {
+        if (statusGrid[lane] > 0) {
+           r.move();
+           println("lane", lane, statusGrid[lane]);
+         }
+      }
+     }
+     
+     for (int j = zombieLanes.size() - 1; j >= 0; j--) { // checking zombie array list
+      Zombie z = zombieLanes.get(j);
+      z.checkCollisions();
+      z.display();
+      z.move();
+      
+      if (z.position.x < 390 && z.position.x > 0) {
+       // find the lane that corresponds to the zombies position
+       // have to change the zombies set written array position to what that would translate to as the grid
+       int lane = round((z.position.y - 125) / float(tileSize)); // rounds position back to grid index
+       if (lane >= 0 && lane < statusGrid.length && statusGrid[lane] == 0) {
+         statusGrid[lane] = 1; // now units only fire if an enemy is on the screen
+         // still has the staggering/anti-clump
+       }
+      } 
+     }
+     
+     // starting waves
+     if (zombieLanes.size() <= 0 && canStartWaves) {
+      println("last zombie died.");
+      waveStart(); 
+      canStartWaves = false;
+     }
+     
+    // menu
+    for (int x = 0; x < units.length; x++) {
+      unitSelect[x].display();
+    }
+    
+    for (int i = waveFlags.size() - 1; i >= 0; i--) {
+     Wave_Flag wf = waveFlags.get(i);
+     wf.display(); 
+    }
+    moneyCycle();
+ }
 }
 
 void placeUnitFunc(float x, float y) {
@@ -289,36 +307,37 @@ void placeUnitFunc(float x, float y) {
 
 
 void mousePressed() {
-  for(int y = 0; y < cols; y++) {
-   for(int x = 0; x < rows; x++) {
-      if (grid[y][x].isMouseOnTile()) { // mouse position auto rounds to tile position
-          if (towerGrid[y][x] == false) {
-            placeUnitFunc(grid[y][x].position.x, grid[y][x].position.y);
-            towerGrid[y][x] = true;
+  if (gameState == 1) {
+    for(int y = 0; y < cols; y++) {
+     for(int x = 0; x < rows; x++) {
+        if (grid[y][x].isMouseOnTile()) { // mouse position auto rounds to tile position
+            if (towerGrid[y][x] == false) {
+              placeUnitFunc(grid[y][x].position.x, grid[y][x].position.y);
+              towerGrid[y][x] = true;
+            }
           }
-        }
-        
-       if (placeUnit) {
-         for (int z = 0; z < units.length; z++) {
-          unitSelect[z].isSelected = false;
+          
+         if (placeUnit) {
+           for (int z = 0; z < units.length; z++) {
+            unitSelect[z].isSelected = false;
+           }
          }
-       }
+      }
+    }
+    for (int x = 0; x < units.length; x++) {
+     unitSelect[x].isSelected = false;
+     if (unitSelect[x].isMouseOnBox()) {
+      unitSelect[x].isSelected = true;
+      currentSelectedUnit = unitSelect[x].content; 
+      
+      if (currentSelectedUnit == "Miner" && money > 15) {
+        currentSelectedUnit = " ";
+        placeUnit = true;
+        unitSelect[x].isSelected = false;
+        minerAmount += 1;
+        money -= 15;
+      }
+     }
     }
   }
-  for (int x = 0; x < units.length; x++) {
-   unitSelect[x].isSelected = false;
-   if (unitSelect[x].isMouseOnBox()) {
-    unitSelect[x].isSelected = true;
-    currentSelectedUnit = unitSelect[x].content; 
-    
-    if (currentSelectedUnit == "Miner" && money > 15) {
-      currentSelectedUnit = " ";
-      placeUnit = true;
-      unitSelect[x].isSelected = false;
-      minerAmount += 1;
-      money -= 15;
-    }
-   }
-  }
-
 }

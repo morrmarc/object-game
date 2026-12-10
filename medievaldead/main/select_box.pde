@@ -9,7 +9,8 @@ class Select_Box {
   
   PImage cannonBuy;
   PImage rusherBuy;
-  PImage minerBuy; 
+  PImage minerBuy;
+  PImage playButtonImg;
   
   Select_Box (float x, float y, float tempSize, String tempContent) { // box position is passed through, as well as its contents.
    position = new PVector(x, y);
@@ -21,10 +22,16 @@ class Select_Box {
    cannonBuy = loadImage("animation/towers/cannon/cannonCost.png");
    rusherBuy = loadImage("animation/towers/rusher/rusherCost.png");
    minerBuy = loadImage("animation/towers/miners/minerCost.png");
-   
+   playButtonImg = loadImage("enviornment/playButton.png");
+
    cannonBuy.resize(int(size.x), int(size.y));
    rusherBuy.resize(int(size.x), int(size.y));  
    minerBuy.resize(int(size.x), int(size.y));
+   playButtonImg.resize(80, 40);
+   if (content == "playButton") {
+     size.x = 80;
+     size.y = 40;
+   }
   }
   
   void display(){
@@ -38,10 +45,12 @@ class Select_Box {
       image(rusherBuy, position.x, position.y);
     } else if (content == "Miner") {
       image(minerBuy, position.x, position.y);
+    } else if (content == "playButton") {
+      image(playButtonImg, position.x, position.y);
     }
     
     if (isMouseOnBox() && !isSelected) { // works the same as a tile
-      rect(position.x, position.y, size.x, size.y);   
+     rect(position.x, position.y, size.x, size.y);  
     }
     
     if (isSelected) {
@@ -49,7 +58,6 @@ class Select_Box {
       rect(position.x, position.y, size.x, size.y);
     }
     
-    // shows text of unit type
   }
   
   
