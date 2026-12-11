@@ -51,24 +51,24 @@ class Electric_Toaster {
     for (int j = zombieLanes.size() - 1; j >= 0; j--) {
      Zombie z = zombieLanes.get(j);
      if (rectRectHit(hurtBox.position.x, hurtBox.position.y, hurtBox.size.x, hurtBox.size.y, z.position.x, z.position.y, z.size.x, z.size.y)) {
-        
-        if (hurtBox.canHurt) {
-          z.HP -= DMG;
+        if (z.position.x < 380) {
+          if (hurtBox.canHurt) {
+            z.HP -= DMG;
+          }
+  
+          if (z.HP <= 0) {
+            int lane = round((z.position.y - 125) / float(tileSize));
+            zombieLanes.remove(j);
+            statusGrid[lane] --;
+          }
+          break; // Stop checking other zombies 
         }
-
-        if (z.HP <= 0) {
-          int lane = round((z.position.y - 125) / float(tileSize));
-          zombieLanes.remove(j);
-          statusGrid[lane] --;
-        }
-        break; // Stop checking other zombies 
      }
     }
   } 
   
   
   void display() {
-    hurtBox.display();
     if (!isCharging) {
       image(toasterImg, position.x, position.y);
     } else {
