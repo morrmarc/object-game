@@ -88,7 +88,7 @@ SoundFile track01;
 SoundFile track02;
 SoundFile endTrack;
 
-SoundFile[] playlist = new SoundFile[2];
+SoundFile[] playlist = new SoundFile[3];
 int currentSong = 0;
 float musicTimer = 0; // song transitions
 
@@ -166,7 +166,8 @@ void setup() {
   
   playlist[0] = track01;
   playlist[1] = track02;
-  
+  playlist[2] = endTrack;
+
   startMusic();
 }
 
@@ -381,7 +382,7 @@ void draw() {
     waveStart(); 
    }
  }
- 
+ moneyCycle();
  // constant music
  if (millis() - musicTimer > 1000 && !playlist[currentSong].isPlaying()) {  // songs were playing at the same time so i had them delay by a second
    startMusic();

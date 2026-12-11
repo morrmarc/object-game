@@ -13,6 +13,8 @@ class Electric_Toaster {
   PImage toasterImg;
   PImage toasterChargeImg; 
   
+  PImage bolt;
+  
   boolean isCharging; // for animation
   
   float timeSinceShot; // for animating the loading animation
@@ -38,8 +40,11 @@ class Electric_Toaster {
     toasterChargeImg = loadImage("animation/towers/electrictoaster/electrictoaster.png");
     toasterChargeImg.resize(int(size.x), int(size.y));
     
-    hurtBox = new Hurt_Box(position.x + 150, position.y, min(300, 300), 45);
+    bolt = loadImage("animation/towers/electrictoaster/electricity.png");
+    
+    hurtBox = new Hurt_Box(position.x + 150, position.y, 300, 45);
     hurtBox.canHurt = false;
+    bolt.resize(int(hurtBox.size.x), int(hurtBox.size.y));
   }
   
   void checkCollisions() {
@@ -68,6 +73,7 @@ class Electric_Toaster {
       image(toasterImg, position.x, position.y);
     } else {
       image(toasterChargeImg, position.x, position.y);
+      image(bolt, hurtBox.position.x, hurtBox.position.y);
     }
   }
   
@@ -79,12 +85,12 @@ class Electric_Toaster {
     if (timeSinceShot >= fireRate) { // fire the cannon
       hurtBox.canHurt = true;
       lastShotTimer = millis(); // sets last shot as time since current shot
-      isCharging = false;
-    } else if (timeSinceShot >= fireRate - loadTime) { // if the time since shot is greater then how long it takes to reload
       isCharging = true;
+    } else if (timeSinceShot >= fireRate - loadTime) { // if the time since shot is greater then how long it takes to reload
+      isCharging = false;
       hurtBox.canHurt = false;
     } else {
-      isCharging = false; // if nothing else happens
+      isCharging = true; // if nothing else happens
       hurtBox.canHurt = false;
     }
   }
